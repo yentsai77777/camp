@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>CAMP_95_V2.EXE // 流唱營小隊員奇葩行李實錄</title>
+<title>CAMP_95_V3.EXE // 流唱營小隊員奇葩行李實錄</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <style>
@@ -32,7 +32,6 @@
     width: 100vw;
   }
 
-  /* Win95 視窗與按鈕 */
   .win95-window {
     background: var(--win-gray);
     border: 3px solid #000;
@@ -92,7 +91,7 @@
   .dada-tag.cyan { background: var(--dada-cyan); color: #000; transform: rotate(-1deg); }
   .dada-tag.green { background: var(--dada-green); color: #000; transform: rotate(1deg); }
 
-  /* ===== 啟動選擇畫面 ===== */
+  /* 啟動畫面 */
   #landing-screen {
     position: fixed;
     inset: 0;
@@ -105,7 +104,7 @@
     background-size: 20px 20px;
   }
 
-  /* ===== 投影端 (HOST) ===== */
+  /* 投影端 (HOST) */
   #host-screen {
     display: none;
     height: 100vh;
@@ -116,14 +115,7 @@
     position: relative;
   }
 
-  .host-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    z-index: 10;
-  }
-
+  .host-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 10; }
   .scene-banner {
     background: #fff;
     border: 3px solid #000;
@@ -145,16 +137,8 @@
     z-index: 10;
   }
 
-  /* ===== 常駐動態場景舞台 (STAGE) ===== */
-  .stage-window {
-    position: relative;
-    overflow: hidden;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
+  /* 常駐動態場景舞台 */
+  .stage-window { position: relative; overflow: hidden; flex: 1; display: flex; flex-direction: column; min-height: 0; }
   .stage-viewport {
     position: relative;
     flex: 1;
@@ -166,97 +150,89 @@
     background: #0d1b2a;
     color: #fff;
     transition: background 0.6s ease;
+    cursor: crosshair;
   }
 
-  /* 場景 1：X 光機安檢氛圍 */
-  .stage-viewport.scene-1 {
-    background: radial-gradient(circle at 50% 35%, #113946 0%, #071318 85%);
-  }
-  .xray-belt {
+  /* 特效畫布（電流、發光、嘔吐物、煙火） */
+  #fx-canvas {
     position: absolute;
-    bottom: 92px;
-    left: 0;
-    right: 0;
-    height: 28px;
-    background: repeating-linear-gradient(90deg, #2b2b2b 0, #2b2b2b 24px, #444 24px, #444 48px);
-    border-top: 4px solid #000;
-    border-bottom: 4px solid #000;
-    animation: beltMove 1.4s linear infinite;
-    z-index: 2;
-  }
-  @keyframes beltMove {
-    from { background-position: 0 0; }
-    to { background-position: 48px 0; }
-  }
-  .xray-tunnel {
-    position: absolute;
-    bottom: 116px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 280px;
-    height: 195px;
-    background: rgba(0, 240, 255, 0.1);
-    border: 5px solid #00f0ff;
-    box-shadow: 0 0 35px rgba(0, 240, 255, 0.45), inset 0 0 35px rgba(0, 240, 255, 0.35);
-    border-radius: 12px 12px 0 0;
-    z-index: 4;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    overflow: hidden;
+    z-index: 18;
+  }
+
+  /* 場景 1：X 光機 */
+  .stage-viewport.scene-1 { background: radial-gradient(circle at 50% 35%, #113946 0%, #071318 85%); }
+  .xray-belt {
+    position: absolute; bottom: 92px; left: 0; right: 0; height: 28px;
+    background: repeating-linear-gradient(90deg, #2b2b2b 0, #2b2b2b 24px, #444 24px, #444 48px);
+    border-top: 4px solid #000; border-bottom: 4px solid #000;
+    animation: beltMove 1.4s linear infinite; z-index: 2;
+  }
+  @keyframes beltMove { from { background-position: 0 0; } to { background-position: 48px 0; } }
+  .xray-tunnel {
+    position: absolute; bottom: 116px; left: 50%; transform: translateX(-50%);
+    width: 280px; height: 195px; background: rgba(0, 240, 255, 0.1);
+    border: 5px solid #00f0ff; box-shadow: 0 0 35px rgba(0, 240, 255, 0.45), inset 0 0 35px rgba(0, 240, 255, 0.35);
+    border-radius: 12px 12px 0 0; z-index: 4; pointer-events: none; overflow: hidden;
   }
   .xray-tunnel::before {
-    content: "☢️ X-RAY SCANNER // 安全檢查中";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    background: #00f0ff;
-    color: #000;
-    font-weight: 900;
-    font-size: 12px;
-    text-align: center;
-    padding: 3px 0;
+    content: "☢️ X-RAY SCANNER // 安全檢查中"; position: absolute; top: 0; left: 0; right: 0;
+    background: #00f0ff; color: #000; font-weight: 900; font-size: 12px; text-align: center; padding: 3px 0;
   }
   .xray-laser {
-    position: absolute;
-    top: 24px;
-    bottom: 0;
-    width: 4px;
-    background: #39ff14;
-    box-shadow: 0 0 18px #39ff14;
-    animation: laserScan 1.6s ease-in-out infinite alternate;
+    position: absolute; top: 24px; bottom: 0; width: 4px; background: #39ff14;
+    box-shadow: 0 0 18px #39ff14; animation: laserScan 1.5s ease-in-out infinite alternate;
   }
-  @keyframes laserScan {
-    from { left: 10%; }
-    to { left: 90%; }
-  }
+  @keyframes laserScan { from { left: 10%; } to { left: 90%; } }
 
-  /* 禮物滑過 X 光機動畫 */
-  .xray-gift-mover {
+  /* 場景 2：深夜宿舍 */
+  .stage-viewport.scene-2 { background: #05020d; }
+  .flashlight-beam {
+    position: absolute; inset: -30%;
+    background: radial-gradient(circle 200px at 50% 50%, rgba(255, 245, 160, 0.28), rgba(0,0,0,0.92) 70%);
+    pointer-events: none; z-index: 2; animation: sweepLight 5s ease-in-out infinite alternate;
+  }
+  @keyframes sweepLight { 0% { transform: translate(-22%, -8%); } 50% { transform: translate(22%, 10%); } 100% { transform: translate(-10%, 16%); } }
+
+  /* 場景 3：惜別晚會食物中毒 */
+  .stage-viewport.scene-3 { background: radial-gradient(circle at 50% 50%, #1d3b00 0%, #091200 85%); animation: toxicPulse 1.8s infinite alternate; }
+  @keyframes toxicPulse { 0% { box-shadow: inset 0 0 40px rgba(57,255,20,0.2); } 100% { box-shadow: inset 0 0 110px rgba(57,255,20,0.55); } }
+
+  /* 場景 4：失物招領 */
+  .stage-viewport.scene-4 { background: radial-gradient(circle at 50% 20%, #4d1930 0%, #140710 85%); }
+  .spotlight-cone {
+    position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 460px; height: 120%;
+    background: linear-gradient(180deg, rgba(255,230,0,0.26) 0%, transparent 80%);
+    clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%); pointer-events: none;
+    animation: swayCone 4s ease-in-out infinite alternate;
+  }
+  @keyframes swayCone { from { transform: translateX(-50%) rotate(-10deg); } to { transform: translateX(-50%) rotate(10deg); } }
+
+  /* ===== 四種場景開箱過場動畫 ===== */
+  #unbox-anim-stage {
     position: absolute;
-    bottom: 120px;
-    left: -180px;
-    width: 150px;
-    height: 150px;
-    z-index: 3;
-    border: 4px solid #fff;
-    background: #111;
-    box-shadow: 0 0 20px rgba(0,0,0,0.8);
-    overflow: hidden;
-    display: flex;
+    inset: 0;
+    z-index: 14;
+    display: none;
     align-items: center;
     justify-content: center;
+    pointer-events: none;
   }
-  .xray-gift-mover.scanning {
-    animation: slideThroughXray 3.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+
+  /* 動畫 1：X 光滑行 */
+  .anim-xray-box {
+    position: absolute; bottom: 120px; left: -180px; width: 150px; height: 150px;
+    border: 4px solid #fff; background: #111; overflow: hidden;
+    animation: slideThroughXray 2.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
-  .xray-gift-mover.scanning img {
-    animation: xrayInvert 3.2s linear forwards;
-  }
+  .anim-xray-box img { width: 100%; height: 100%; object-fit: cover; animation: xrayInvert 2.8s linear forwards; }
   @keyframes slideThroughXray {
     0% { left: 4%; transform: scale(0.95); }
-    35% { left: calc(50% - 75px); transform: scale(1.05); }
-    65% { left: calc(50% - 75px); transform: scale(1.05); }
-    100% { left: calc(82% - 75px); transform: scale(1.1); }
+    35%, 65% { left: calc(50% - 75px); transform: scale(1.06); }
+    100% { left: calc(80% - 75px); transform: scale(1.1); }
   }
   @keyframes xrayInvert {
     0%, 28% { filter: none; }
@@ -264,191 +240,123 @@
     75%, 100% { filter: none; }
   }
 
-  /* 場景 2：深夜查房手電筒氛圍 */
-  .stage-viewport.scene-2 {
-    background: #070312;
+  /* 動畫 2：宿舍手電筒照下 */
+  .anim-dorm-wrap {
+    position: relative; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center;
   }
-  .flashlight-beam {
-    position: absolute;
-    inset: -30%;
-    background: radial-gradient(circle 220px at 50% 50%, rgba(255, 245, 160, 0.34), rgba(0,0,0,0.92) 70%);
-    pointer-events: none;
-    z-index: 2;
-    animation: sweepLight 5s ease-in-out infinite alternate;
+  .anim-dorm-beam {
+    position: absolute; top: -220px; width: 320px; height: 480px;
+    background: linear-gradient(180deg, rgba(255,250,180,0.85), rgba(255,250,180,0.12));
+    clip-path: polygon(40% 0%, 60% 0%, 100% 100%, 0% 100%);
+    animation: beamSnap 2.4s ease forwards;
   }
-  @keyframes sweepLight {
-    0% { transform: translate(-22%, -8%); }
-    50% { transform: translate(22%, 10%); }
-    100% { transform: translate(-10%, 16%); }
+  .anim-dorm-gift {
+    width: 170px; height: 170px; border: 5px solid var(--dada-yellow); box-shadow: 0 0 50px var(--dada-yellow);
+    object-fit: cover; z-index: 2; opacity: 0; animation: dormReveal 2.4s ease forwards;
   }
+  @keyframes beamSnap { 0% { opacity: 0; transform: rotate(-25deg); } 30% { opacity: 1; transform: rotate(0deg); } 100% { opacity: 1; } }
+  @keyframes dormReveal { 0%, 25% { opacity: 0; transform: scale(0.6); } 45% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
 
-  /* 場景 3：惜別晚會食物中毒氛圍 */
-  .stage-viewport.scene-3 {
-    background: radial-gradient(circle at 50% 50%, #1d3b00 0%, #091200 85%);
-    animation: toxicPulse 1.8s infinite alternate;
+  /* 動畫 3：小隊員狂吐出禮物 */
+  .anim-vomit-wrap {
+    display: flex; align-items: center; gap: 20px; position: relative;
   }
-  @keyframes toxicPulse {
-    0% { box-shadow: inset 0 0 40px rgba(57,255,20,0.2); }
-    100% { box-shadow: inset 0 0 110px rgba(57,255,20,0.55); }
+  .vomit-kid { font-size: 110px; animation: kidShake 0.25s infinite; }
+  @keyframes kidShake { 0% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } 100% { transform: rotate(-6deg); } }
+  .vomit-stream {
+    width: 0; height: 44px; background: linear-gradient(90deg, #39ff14, #a8ff00, #9d00ff);
+    border-radius: 22px; box-shadow: 0 0 24px #39ff14;
+    animation: streamShoot 2.2s ease-out forwards;
   }
-  .toxic-float {
-    position: absolute;
-    font-size: 36px;
-    opacity: 0.28;
-    pointer-events: none;
-    animation: floatUp 6s linear infinite;
+  @keyframes streamShoot { 0% { width: 0; } 35% { width: 170px; } 100% { width: 190px; } }
+  .vomit-gift {
+    width: 160px; height: 160px; border: 5px solid #39ff14; box-shadow: 0 0 35px #39ff14;
+    object-fit: cover; opacity: 0; transform: scale(0.2) rotate(-30deg);
+    animation: spitGift 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  @keyframes floatUp {
-    0% { transform: translateY(120%) rotate(0deg); opacity: 0; }
-    20% { opacity: 0.35; }
-    100% { transform: translateY(-120%) rotate(360deg); opacity: 0; }
-  }
+  @keyframes spitGift { 0%, 25% { opacity: 0; transform: translateX(-140px) scale(0.2) rotate(-40deg); } 65% { opacity: 1; transform: translateX(0) scale(1.15) rotate(8deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
 
-  /* 場景 4：結業式失物招領聚光燈 */
-  .stage-viewport.scene-4 {
-    background: radial-gradient(circle at 50% 20%, #4d1930 0%, #140710 85%);
+  /* 動畫 4：紙箱彈出禮物 */
+  .anim-box-wrap { position: relative; width: 220px; height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .cardboard-box {
+    width: 200px; height: 130px; background: #c68b59; border: 4px solid #000; box-shadow: 6px 6px 0 #000;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; color: #3b2314; font-size: 20px; z-index: 3;
   }
-  .spotlight-cone {
-    position: absolute;
-    top: -40px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 480px;
-    height: 120%;
-    background: linear-gradient(180deg, rgba(255,230,0,0.28) 0%, transparent 80%);
-    clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
-    pointer-events: none;
-    animation: swayCone 4s ease-in-out infinite alternate;
+  .box-gift {
+    position: absolute; bottom: 40px; width: 155px; height: 155px; border: 4px solid var(--dada-yellow);
+    box-shadow: 0 0 35px var(--dada-yellow); object-fit: cover; z-index: 2;
+    animation: popOutBox 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  @keyframes swayCone {
-    from { transform: translateX(-50%) rotate(-10deg); }
-    to { transform: translateX(-50%) rotate(10deg); }
-  }
+  @keyframes popOutBox { 0% { bottom: 20px; transform: scale(0.4); opacity: 0; } 55% { bottom: 145px; transform: scale(1.12) rotate(5deg); opacity: 1; } 100% { bottom: 135px; transform: scale(1) rotate(0deg); opacity: 1; } }
 
-  /* 舞台底部待選禮物列 */
-  .gift-shelf {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    padding: 8px;
-    background: rgba(0, 0, 0, 0.55);
-    border: 2px solid rgba(255,255,255,0.25);
-    z-index: 8;
-    min-height: 92px;
-    align-items: center;
-  }
-  .shelf-gift {
-    flex-shrink: 0;
-    width: 112px;
-    background: #fff;
-    color: #000;
-    border: 3px solid #000;
-    box-shadow: 3px 3px 0 #000;
-    padding: 4px;
-    text-align: center;
-    cursor: pointer;
-    position: relative;
-  }
-  .shelf-gift.picked { opacity: 0.45; filter: grayscale(1); }
-  .shelf-gift img { width: 100%; height: 54px; object-fit: cover; border: 1px solid #000; display: block; }
-  .shelf-gift .hint { font-size: 11px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
-
-  /* 舞台中央開箱＋三欄人設卡 */
+  /* 舞台中央開箱卡 */
   .unbox-stage-card {
-    position: relative;
-    z-index: 12;
-    margin: auto;
-    width: 96%;
-    max-width: 780px;
-    background: rgba(192, 192, 192, 0.96);
-    color: #000;
-    border: 4px solid #000;
-    box-shadow: 8px 8px 0 #000;
-    display: none;
-    flex-direction: column;
+    position: relative; z-index: 12; margin: auto; width: 96%; max-width: 780px;
+    background: rgba(192, 192, 192, 0.96); color: #000; border: 4px solid #000; box-shadow: 8px 8px 0 #000;
+    display: none; flex-direction: column;
   }
   .unbox-stage-card.active { display: flex; }
 
-  .persona-slots {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 10px 0;
-  }
-  .slot-box {
-    background: #000;
-    color: var(--dada-yellow);
-    border: 3px solid #000;
-    padding: 8px 6px;
-    text-align: center;
-  }
-  .slot-label { font-size: 11px; color: var(--dada-cyan); font-weight: 900; margin-bottom: 4px; }
-  .slot-val { font-size: 18px; font-weight: 900; min-height: 26px; }
+  .persona-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+  .slot-box { background: #000; color: var(--dada-yellow); border: 3px solid #000; padding: 6px; text-align: center; }
+  .slot-label { font-size: 11px; color: var(--dada-cyan); font-weight: 900; margin-bottom: 3px; }
+  .slot-val { font-size: 17px; font-weight: 900; min-height: 24px; }
 
-  /* 大廳模式覆蓋層 */
-  #lobby-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 25;
-    background: #008080;
-    display: flex;
-    padding: 16px;
-    gap: 16px;
+  /* 舞台底部禮物縮圖列 */
+  .gift-shelf {
+    display: flex; gap: 8px; overflow-x: auto; padding: 6px;
+    background: rgba(0, 0, 0, 0.55); border: 2px solid rgba(255,255,255,0.25);
+    z-index: 8; min-height: 88px; align-items: center;
+  }
+  .shelf-gift {
+    flex-shrink: 0; width: 108px; background: #fff; color: #000; border: 3px solid #000;
+    box-shadow: 3px 3px 0 #000; padding: 4px; text-align: center; cursor: pointer; position: relative;
+  }
+  .shelf-gift.picked { opacity: 0.55; }
+  .shelf-gift img { width: 100%; height: 48px; object-fit: cover; border: 1px solid #000; display: block; }
+  .shelf-gift .hint { font-size: 10px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+  /* 大廳模式 */
+  #lobby-overlay { position: absolute; inset: 0; z-index: 25; background: #008080; display: flex; padding: 16px; gap: 16px; }
+
+  /* 最終游標投票網格覆蓋層 */
+  #final-vote-overlay {
+    position: absolute; inset: 0; z-index: 30; background: #0b0618; color: #fff;
+    display: none; flex-direction: column; padding: 14px; gap: 10px;
+  }
+  .vote-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px; flex: 1; overflow-y: auto; align-content: start;
+  }
+  .vote-gift-card {
+    background: #fff; color: #000; border: 3px solid #000; box-shadow: 4px 4px 0 #000;
+    padding: 8px; text-align: center; position: relative; transition: transform 0.1s;
+  }
+  .vote-gift-card.hit-flash { transform: scale(1.06); background: var(--dada-yellow); }
+  .vote-gift-card img { width: 100%; height: 80px; object-fit: cover; border: 2px solid #000; }
+
+  /* 戲劇性揭曉（禮物本體 & 頒獎）聚光燈遮罩 */
+  #dramatic-overlay {
+    position: fixed; inset: 0; z-index: 190;
+    background: radial-gradient(circle at 50% 45%, rgba(255,230,0,0.22) 0%, rgba(0,0,0,0.95) 62%);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; color: #fff;
   }
 
   /* 4 種評價計分板 */
-  .react-stat-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .react-stat-card {
-    border: 3px solid #000;
-    box-shadow: 3px 3px 0 #000;
-    padding: 8px 6px;
-    text-align: center;
-    background: #fff;
-  }
-  .react-stat-num { font-size: 24px; font-weight: 900; line-height: 1.1; }
-  .react-stat-lbl { font-size: 12px; font-weight: 900; }
+  .react-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .react-stat-card { border: 3px solid #000; box-shadow: 3px 3px 0 #000; padding: 6px 4px; text-align: center; background: #fff; }
+  .react-stat-num { font-size: 22px; font-weight: 900; line-height: 1.1; }
+  .react-stat-lbl { font-size: 11px; font-weight: 900; }
 
-  /* ===== 多人即時游標層 ===== */
-  #cursor-layer {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 150;
-    overflow: hidden;
-  }
-  .live-cursor {
-    position: absolute;
-    transition: left 0.08s linear, top 0.08s linear;
-    pointer-events: none;
-    display: flex;
-    align-items: flex-start;
-    gap: 2px;
-  }
-  .cursor-name {
-    font-size: 12px;
-    font-weight: 900;
-    padding: 2px 6px;
-    border: 2px solid #000;
-    color: #000;
-    white-space: nowrap;
-    box-shadow: 2px 2px 0 #000;
-    margin-top: 14px;
-  }
+  /* 多人即時游標層 */
+  #cursor-layer { position: fixed; inset: 0; pointer-events: none; z-index: 210; overflow: hidden; }
+  .live-cursor { position: absolute; transition: left 0.06s linear, top 0.06s linear; pointer-events: none; display: flex; align-items: flex-start; gap: 2px; }
+  .cursor-name { font-size: 12px; font-weight: 900; padding: 2px 6px; border: 2px solid #000; color: #000; white-space: nowrap; box-shadow: 2px 2px 0 #000; margin-top: 14px; }
 
-  /* 飛過螢幕的 Win95 彈幕 */
   .chaos-popup {
-    position: fixed;
-    z-index: 140;
-    pointer-events: none;
-    background: var(--win-gray);
-    border: 3px solid #000;
-    box-shadow: 5px 5px 0 #000;
-    min-width: 190px;
-    animation: popFloat 2.2s forwards ease-out;
+    position: fixed; z-index: 145; pointer-events: none; background: var(--win-gray);
+    border: 3px solid #000; box-shadow: 5px 5px 0 #000; min-width: 180px; animation: popFloat 2.1s forwards ease-out;
   }
   @keyframes popFloat {
     0% { transform: scale(0.5) rotate(-6deg); opacity: 0; }
@@ -457,142 +365,46 @@
     100% { transform: translateY(-85px) scale(0.9); opacity: 0; }
   }
 
-  /* 底部工作列 */
   .taskbar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 42px;
-    background: var(--win-gray);
-    border-top: 3px solid #fff;
-    box-shadow: 0 -2px 0 #000;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 10px;
-    z-index: 60;
+    position: fixed; bottom: 0; left: 0; right: 0; height: 42px; background: var(--win-gray);
+    border-top: 3px solid #fff; box-shadow: 0 -2px 0 #000; display: flex; align-items: center;
+    justify-content: space-between; padding: 0 10px; z-index: 60;
   }
 
-  /* 藍屏轉場 */
   #bsod-overlay {
-    position: fixed;
-    inset: 0;
-    background: #0000aa;
-    color: #fff;
-    z-index: 200;
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 40px;
+    position: fixed; inset: 0; background: #0000aa; color: #fff; z-index: 205;
+    display: none; flex-direction: column; justify-content: center; align-items: center; padding: 40px;
   }
 
-  /* 突發事件 / QR 彈窗 */
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.75);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 160;
-    padding: 20px;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
+    align-items: center; justify-content: center; z-index: 170; padding: 20px;
   }
   .modal-backdrop.active { display: flex; }
 
-  /* ===== 手機端 (PLAYER) ===== */
-  #player-screen {
-    display: none;
-    height: 100vh;
-    width: 100vw;
-    flex-direction: column;
-    padding: 12px;
-    gap: 10px;
-    overflow-y: auto;
-    background: #008080;
-  }
-
-  .player-btn-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
+  /* 手機端 */
+  #player-screen { display: none; height: 100vh; width: 100vw; flex-direction: column; padding: 12px; gap: 10px; overflow-y: auto; background: #008080; }
+  .player-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .big-react-btn {
-    border: 3px solid #000;
-    box-shadow: 5px 5px 0 #000;
-    font-family: inherit;
-    font-weight: 900;
-    font-size: 16px;
-    padding: 12px 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    cursor: pointer;
-    color: #000;
+    border: 3px solid #000; box-shadow: 5px 5px 0 #000; font-family: inherit; font-weight: 900; font-size: 16px;
+    padding: 12px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; color: #000;
   }
   .big-react-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
 
-  /* 手機游標觸控板 */
   #touchpad {
-    flex: 1;
-    min-height: 150px;
-    background: #111;
-    border: 3px solid #000;
-    box-shadow: inset 0 0 20px rgba(0,240,255,0.25);
-    position: relative;
-    touch-action: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--dada-cyan);
-    font-weight: 900;
-    font-size: 14px;
-    text-align: center;
-    overflow: hidden;
+    flex: 1; min-height: 155px; background: #111; border: 3px solid #000; box-shadow: inset 0 0 20px rgba(0,240,255,0.25);
+    position: relative; touch-action: none; display: flex; align-items: center; justify-content: center;
+    color: var(--dada-cyan); font-weight: 900; font-size: 13px; text-align: center; overflow: hidden;
   }
   #touchpad-dot {
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--dada-yellow);
-    border: 2px solid #000;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    left: 50%;
-    top: 50%;
+    position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--dada-yellow);
+    border: 2px solid #000; transform: translate(-50%, -50%); pointer-events: none; left: 50%; top: 50%;
   }
 
-  /* 手機輪到選禮彈窗 */
-  #player-pick-modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.88);
-    z-index: 180;
-    display: none;
-    flex-direction: column;
-    padding: 14px;
-  }
+  #player-pick-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 180; display: none; flex-direction: column; padding: 14px; }
   #player-pick-modal.active { display: flex; }
-  .pick-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    overflow-y: auto;
-    padding: 10px 4px;
-    flex: 1;
-  }
-  .pick-item {
-    background: #fff;
-    border: 3px solid #000;
-    box-shadow: 4px 4px 0 #000;
-    padding: 8px;
-    text-align: center;
-    cursor: pointer;
-  }
+  .pick-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; overflow-y: auto; padding: 10px 4px; flex: 1; }
+  .pick-item { background: #fff; border: 3px solid #000; box-shadow: 4px 4px 0 #000; padding: 8px; text-align: center; cursor: pointer; }
   .pick-item img { width: 100%; height: 110px; object-fit: cover; border: 2px solid #000; }
 </style>
 </head>
@@ -602,13 +414,13 @@
 <div id="landing-screen">
   <div class="win95-window" style="width: 100%; max-width: 500px;">
     <div class="win95-titlebar">
-      <span>💾 CAMP_95_V2.EXE - 流唱營行李安檢</span>
+      <span>💾 CAMP_95_V3.EXE - 流唱營行李安檢終極版</span>
       <span>[ _ ][ □ ][ × ]</span>
     </div>
     <div style="padding: 22px; text-align: center;">
       <div class="dada-tag" style="font-size: 21px; margin-bottom: 12px;">流唱營小隊員上營帶了什麼？！</div>
       <p style="font-weight: 800; font-size: 14px; margin: 8px 0 20px; line-height: 1.5;">
-        掃碼登記禮物照片 × 多人即時游標 × 動態 X 光開箱 × 四大評價
+        四場景專屬動畫 × 場景互動特效 × 3大突發事件 × 游標限時結算投票
       </p>
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <button class="win95-btn yellow" style="padding: 14px; font-size: 17px;" onclick="enterHostMode()">
@@ -624,7 +436,7 @@
 
 <!-- 2. 投影端 (HOST) -->
 <div id="host-screen">
-  <!-- 大廳報到覆蓋層 -->
+  <!-- 大廳報到 -->
   <div id="lobby-overlay">
     <div class="win95-window" style="width: 340px;">
       <div class="win95-titlebar"><span>📱 步驟一：掃碼登記禮物</span></div>
@@ -643,15 +455,29 @@
         <span>🧳 已登記的小隊員行李清單</span>
         <span id="lobby-reg-count">已登記：0 人</span>
       </div>
-      <div id="lobby-gift-grid" style="padding:14px; display:grid; grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:12px; overflow-y:auto; flex:1; align-content:start;">
-      </div>
+      <div id="lobby-gift-grid" style="padding:14px; display:grid; grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:12px; overflow-y:auto; flex:1; align-content:start;"></div>
       <div style="padding: 12px; border-top: 2px solid #000; display:flex; justify-content:space-between; align-items:center; background:#d4d4d4;">
         <button class="win95-btn" onclick="clearRoomData()">🗑️ 清空雲端資料重來</button>
         <button class="win95-btn green" style="padding: 10px 26px; font-size: 18px;" onclick="startGameFromLobby()">
-          🚀 開始營隊！（進入 DAY 1 安檢）
+          🚀 開始營隊！（DAY 1 安檢）
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- 最終結算投票覆蓋層 -->
+  <div id="final-vote-overlay">
+    <div style="display:flex; justify-content:space-between; align-items:center; background:#1c1033; border:3px solid var(--dada-yellow); padding:10px 18px;">
+      <div>
+        <span class="dada-tag pink" style="font-size:16px; margin-right:10px;">🏆 最終結算投票</span>
+        <span id="final-vote-status" style="font-size:20px; font-weight:900; color:var(--dada-yellow);">移動你的游標到禮物上，狂按四大評分！</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div id="final-vote-timer" style="font-size:34px; font-weight:900; color:var(--dada-cyan); font-variant-numeric:tabular-nums;">10s</div>
+        <button class="win95-btn green" id="btn-show-awards" style="display:none; font-size:16px; padding:8px 18px;" onclick="revealFinalAwardsSequence()">🎉 戲劇性公布最終結果！</button>
+      </div>
+    </div>
+    <div class="vote-grid" id="final-vote-grid"></div>
   </div>
 
   <!-- 遊戲中頂部列 -->
@@ -668,7 +494,7 @@
     </div>
     <div style="display:flex; gap:6px;">
       <button class="win95-btn yellow" onclick="pickNextTurn()">🎯 下一位選禮</button>
-      <button class="win95-btn pink" onclick="triggerChaosEvent()">⚡ 突發事件</button>
+      <button class="win95-btn pink" onclick="triggerRandomEventManual()">⚡ 隨機事件</button>
       <button class="win95-btn green" onclick="nextSceneManual()">⏭️ 換場景</button>
       <button class="win95-btn cyan" onclick="openQrModal()">📱 QR</button>
     </div>
@@ -678,27 +504,27 @@
   <div class="host-body">
     <!-- 左側：常駐動態場景舞台 -->
     <div class="win95-window stage-window">
-      <div class="win95-titlebar" id="stage-titlebar">
-        <span>📺 LIVE_STAGE.EXE // 動態場景實況</span>
-        <span id="progress-text">已開箱：0 / 0</span>
+      <div class="win95-titlebar">
+        <span>📺 LIVE_STAGE.EXE // 點擊畫面可觸發場景特效！</span>
+        <span id="progress-text">已開箱：0 / 13</span>
       </div>
 
       <div class="stage-viewport scene-1" id="stage-viewport">
-        <!-- 場景特效層（動態切換內容） -->
+        <!-- 場景背景靜態/CSS特效層 -->
         <div id="scene-fx-layer" style="position:absolute; inset:0; pointer-events:none; overflow:hidden;"></div>
+        <!-- 場景互動粒子畫布（電流、長按發光、嘔吐物、煙火） -->
+        <canvas id="fx-canvas"></canvas>
 
-        <!-- X 光機禮物滑動元素（僅場景 1 使用） -->
-        <div id="xray-gift-mover" class="xray-gift-mover" style="display:none;">
-          <img id="xray-gift-img" src="" style="width:100%; height:100%; object-fit:cover;" />
-        </div>
+        <!-- 四場景開箱過場動畫層 -->
+        <div id="unbox-anim-stage"></div>
 
         <!-- 等待選禮提示 -->
         <div id="stage-idle-hint" style="position:relative; z-index:10; margin:auto; text-align:center;">
-          <div class="dada-tag yellow" style="font-size:26px; padding:10px 24px;" id="idle-main-text">
+          <div class="dada-tag yellow" style="font-size:25px; padding:10px 24px;" id="idle-main-text">
             按右上角「🎯 下一位選禮」開始！
           </div>
-          <div style="margin-top:12px; font-size:16px; font-weight:900; text-shadow:2px 2px 0 #000;" id="idle-sub-text">
-            輪到的同學手機會自動跳出禮物清單（大家也可以用手機移動游標！）
+          <div style="margin-top:12px; font-size:15px; font-weight:900; text-shadow:2px 2px 0 #000;" id="idle-sub-text">
+            大家可以在手機觸控板滑動游標、點擊或長按觸發場景特效！
           </div>
         </div>
 
@@ -706,12 +532,14 @@
         <div class="unbox-stage-card" id="unbox-stage-card">
           <div class="win95-titlebar pink">
             <span id="unbox-header-text">🎁 正在開箱！</span>
-            <button class="win95-btn" style="padding:1px 8px;" onclick="finishCurrentUnbox()">✅ 演完關閉</button>
+            <button class="win95-btn yellow" style="padding:3px 12px; font-size:13px;" onclick="dramaticRevealGift()">
+              ✨ 演完了！戲劇性公布禮物本體
+            </button>
           </div>
-          <div style="padding: 14px; display:grid; grid-template-columns: 185px 1fr; gap: 14px; align-items:center;">
+          <div style="padding: 12px; display:grid; grid-template-columns: 180px 1fr; gap: 14px; align-items:center;">
             <div style="text-align:center;">
-              <img id="unbox-photo" src="" style="width:180px; height:180px; object-fit:cover; border:3px solid #000; background:#fff;" />
-              <div id="unbox-hint-text" style="margin-top:6px; font-size:13px; font-weight:900; background:var(--dada-yellow); border:2px solid #000; padding:3px 6px;"></div>
+              <img id="unbox-photo" src="" style="width:175px; height:175px; object-fit:cover; border:3px solid #000; background:#fff;" />
+              <div id="unbox-hint-text" style="margin-top:6px; font-size:12px; font-weight:900; background:var(--dada-yellow); border:2px solid #000; padding:3px 6px;"></div>
             </div>
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -723,7 +551,7 @@
                 <div class="slot-box"><div class="slot-label">年紀</div><div class="slot-val" id="slot-age">---</div></div>
                 <div class="slot-box"><div class="slot-label">超怪興趣</div><div class="slot-val" id="slot-hobby">---</div></div>
               </div>
-              <div style="background:#fff; border:3px solid #000; padding:10px 12px; font-size:16px; font-weight:900; line-height:1.45;">
+              <div style="background:#fff; border:3px solid #000; padding:10px 12px; font-size:15px; font-weight:900; line-height:1.45;">
                 <span style="background:#000; color:#39ff14; padding:1px 6px; font-size:12px; margin-right:6px;">拿出禮物的場景</span>
                 <span id="slot-scenario">---</span>
               </div>
@@ -731,18 +559,18 @@
           </div>
         </div>
 
-        <!-- 舞台底部：所有禮物縮圖列（主持人也可直接點擊代開） -->
+        <!-- 舞台底部：禮物縮圖列 -->
         <div class="gift-shelf" id="gift-shelf"></div>
       </div>
     </div>
 
-    <!-- 右側：四大評價儀表板＋日誌 -->
+    <!-- 右側：四大評價 ＋ 已曝光禮物紀錄 -->
     <div class="win95-window" style="min-height: 0;">
       <div class="win95-titlebar pink">
-        <span>📊 現場四大評價統計</span>
+        <span>📊 本輪四大評價</span>
         <span id="online-count">線上：0 人</span>
       </div>
-      <div style="padding: 12px; display:flex; flex-direction:column; gap:10px; flex:1; overflow:hidden;">
+      <div style="padding: 10px; display:flex; flex-direction:column; gap:8px; flex:1; overflow:hidden;">
         <div class="react-stat-grid">
           <div class="react-stat-card" style="background:var(--dada-yellow);">
             <div class="react-stat-num" id="cnt-b">0</div>
@@ -761,11 +589,12 @@
             <div class="react-stat-lbl">💀 送這什麼勾八</div>
           </div>
         </div>
-        <button class="win95-btn" style="font-size:12px;" onclick="resetReactionCounts()">歸零本輪評價</button>
 
-        <div style="border-top:2px dashed #666; padding-top:8px; flex:1; display:flex; flex-direction:column; min-height:0;">
-          <div style="font-weight:900; font-size:13px; margin-bottom:4px;">📜 即時系統日誌</div>
-          <div id="event-log" style="background:#fff; border:2px solid #000; padding:8px; font-size:12px; flex:1; overflow-y:auto; line-height:1.5;"></div>
+        <div style="border-top:2px dashed #666; padding-top:6px; flex:1; display:flex; flex-direction:column; min-height:0;">
+          <div style="font-weight:900; font-size:13px; margin-bottom:4px;">🎁 已曝光禮物紀錄</div>
+          <div id="revealed-list" style="background:#fff; border:2px solid #000; padding:6px; font-size:12px; flex:1; overflow-y:auto; line-height:1.5;">
+            <div style="color:#777;">尚未揭曉任何禮物...</div>
+          </div>
         </div>
       </div>
     </div>
@@ -775,16 +604,15 @@
   <div class="taskbar">
     <div style="display:flex; gap:8px;">
       <button class="win95-btn" onclick="backToLobby()">🏠 回報到大廳</button>
-      <button class="win95-btn" onclick="showFinaleAwards()">🏆 結業頒獎</button>
+      <button class="win95-btn orange" onclick="startFinalVotingPhase()">🏆 進入最終結算投票</button>
     </div>
-    <div style="font-weight:900; font-size:12px;">💡 快捷鍵：[Space] 下一位 ｜ [E] 突發事件 ｜ [N] 換場景</div>
+    <div style="font-weight:900; font-size:12px;">💡 場次節奏：安檢3 → 宿舍4 → 嘔吐4 → 失物2 ｜ 隨機事件共3次</div>
     <div style="border:2px inset #fff; padding:2px 10px; font-weight:900; font-size:13px;" id="clock-box">23:30</div>
   </div>
 </div>
 
 <!-- 3. 手機端 (PLAYER) -->
 <div id="player-screen">
-  <!-- 3A. 禮物登記表單 -->
   <div id="player-register-box" class="win95-window">
     <div class="win95-titlebar pink"><span>🎁 小隊員報到＆登記禮物</span></div>
     <div style="padding: 14px; display:flex; flex-direction:column; gap:10px;">
@@ -795,23 +623,22 @@
       <div>
         <label style="font-weight:900; font-size:13px;">2. 上傳禮物照片（包裝後的！）</label>
         <input id="reg-photo" type="file" accept="image/*" style="width:100%; margin-top:4px; font-weight:800;" onchange="previewRegPhoto(this)" />
-        <img id="reg-photo-preview" src="" style="display:none; width:100%; max-height:140px; object-fit:cover; border:2px solid #000; margin-top:6px;" />
+        <img id="reg-photo-preview" src="" style="display:none; width:100%; max-height:130px; object-fit:cover; border:2px solid #000; margin-top:6px;" />
       </div>
       <div>
-        <label style="font-weight:900; font-size:13px;">3. 神秘簡短介紹（會公開在螢幕上誘惑大家）</label>
+        <label style="font-weight:900; font-size:13px;">3. 神秘簡短介紹（會公開在螢幕上）</label>
         <input id="reg-hint" type="text" maxlength="25" placeholder="例如：摸起來軟軟的、半夜會用到..." style="width:100%; padding:8px; border:2px solid #000; font-weight:800; font-size:15px; margin-top:4px;" />
       </div>
       <div>
-        <label style="font-weight:900; font-size:13px;">4. 實際是什麼（🔒 系統保密，不會公布！）</label>
+        <label style="font-weight:900; font-size:13px;">4. 實際是什麼（🔒 演完才公布！）</label>
         <input id="reg-secret" type="text" placeholder="例如：阿嬤的碎花內褲" style="width:100%; padding:8px; border:2px solid #000; font-weight:800; font-size:15px; margin-top:4px;" />
       </div>
-      <button class="win95-btn yellow" style="padding:12px; font-size:17px; margin-top:4px;" onclick="submitGiftRegistration()">
+      <button class="win95-btn yellow" style="padding:12px; font-size:17px;" onclick="submitGiftRegistration()">
         ✅ 完成報到並上傳行李！
       </button>
     </div>
   </div>
 
-  <!-- 3B. 登記後的互動遙控器 -->
   <div id="player-controller-box" style="display:none; flex-direction:column; gap:10px; flex:1;">
     <div class="win95-window">
       <div class="win95-titlebar">
@@ -823,60 +650,66 @@
       </div>
     </div>
 
-    <!-- 四大評價按鈕 -->
     <div class="player-btn-grid">
       <button class="big-react-btn" style="background:var(--dada-yellow);" onclick="sendReaction('b', '💯 ㄅ級分！')">
-        <span style="font-size:28px;">💯</span><span>ㄅ級分</span>
+        <span style="font-size:26px;">💯</span><span>ㄅ級分</span>
       </button>
       <button class="big-react-btn" style="background:var(--dada-pink); color:#fff;" onclick="sendReaction('ta', '🚨 叫隊輔來！')">
-        <span style="font-size:28px;">🚨</span><span>叫隊輔來</span>
+        <span style="font-size:26px;">🚨</span><span>叫隊輔來</span>
       </button>
       <button class="big-react-btn" style="background:var(--dada-orange); color:#fff;" onclick="sendReaction('knife', '🔪 我的刀呢！')">
-        <span style="font-size:28px;">🔪</span><span>我的刀呢</span>
+        <span style="font-size:26px;">🔪</span><span>我的刀呢</span>
       </button>
       <button class="big-react-btn" style="background:var(--dada-green);" onclick="sendReaction('wtf', '💀 送這什麼勾八')">
-        <span style="font-size:28px;">💀</span><span>送這什麼勾八</span>
+        <span style="font-size:26px;">💀</span><span>送這什麼勾八</span>
       </button>
     </div>
 
-    <!-- 自訂彈幕 -->
     <div style="display:flex; gap:6px;">
       <input id="custom-msg-input" type="text" maxlength="20" placeholder="打字發射彈幕..." style="flex:1; padding:8px; border:2px solid #000; font-weight:800;" />
       <button class="win95-btn cyan" onclick="sendCustomDanmaku()">發射</button>
     </div>
 
-    <!-- 投影幕游標觸控板 -->
     <div id="touchpad">
       <div id="touchpad-dot"></div>
-      <div style="pointer-events:none;">👆 在此滑動手指<br/>操控你在投影幕上的游標！</div>
+      <div style="pointer-events:none;">👆 滑動移動投影幕游標<br/>點擊 / 長按觸發場景特效！</div>
     </div>
   </div>
 </div>
 
-<!-- 手機端：輪到你選禮物的彈出視窗 -->
+<!-- 手機端：輪到你選禮物 -->
 <div id="player-pick-modal">
   <div class="win95-window" style="flex:1; min-height:0;">
-    <div class="win95-titlebar pink">
-      <span>🎯 輪到你選禮物了！請點擊一件行李</span>
-    </div>
+    <div class="win95-titlebar pink"><span>🎯 輪到你選禮物了！請點擊一件行李</span></div>
     <div class="pick-list" id="player-pick-list"></div>
   </div>
 </div>
 
-<!-- 突發事件彈窗 -->
+<!-- 隨機突發事件彈窗（含倒數計時器） -->
 <div class="modal-backdrop" id="chaos-modal">
-  <div class="win95-window" style="width:100%; max-width:600px;">
+  <div class="win95-window" style="width:100%; max-width:660px;">
     <div class="win95-titlebar toxic">
-      <span>⚠️ SYSTEM_ERROR // 突發事件</span>
-      <button class="win95-btn" style="padding:2px 8px;" onclick="closeModal('chaos-modal')">×</button>
+      <span>⚠️ SYSTEM_ALERT // 突發隨機事件！</span>
+      <button class="win95-btn" style="padding:2px 8px;" onclick="closeChaosModal()">×</button>
     </div>
-    <div style="padding:24px; text-align:center;">
-      <div id="chaos-icon" style="font-size:56px;">⚡</div>
-      <div id="chaos-title" class="dada-tag yellow" style="font-size:26px; margin:10px 0;"></div>
-      <p id="chaos-desc" style="font-size:20px; font-weight:800; line-height:1.5;"></p>
-      <button class="win95-btn pink" style="padding:10px 26px; font-size:16px;" onclick="closeModal('chaos-modal')">收到！</button>
+    <div style="padding:26px; text-align:center;">
+      <div id="chaos-icon" style="font-size:64px;">⚡</div>
+      <div id="chaos-title" class="dada-tag yellow" style="font-size:28px; margin:10px 0;"></div>
+      <p id="chaos-desc" style="font-size:21px; font-weight:900; line-height:1.5; margin:16px 0;"></p>
+      <div id="chaos-timer-box" style="display:none; margin:14px 0;">
+        <div id="chaos-timer-num" style="font-size:58px; font-weight:900; color:var(--dada-pink); text-shadow:3px 3px 0 #000;">30</div>
+        <button class="win95-btn yellow" style="font-size:16px; padding:8px 20px; margin-top:6px;" onclick="startChaosCountdown()">⏱️ 開始倒數！</button>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="win95-btn pink" style="padding:10px 26px; font-size:16px;" onclick="closeChaosModal()">事件結束，繼續遊戲</button>
+      </div>
     </div>
   </div>
+</div>
+
+<!-- 戲劇性揭曉（禮物本體 & 最終頒獎） -->
+<div id="dramatic-overlay">
+  <div id="dramatic-content" style="max-width:860px; width:100%;"></div>
 </div>
 
 <!-- QR 彈窗 -->
@@ -898,7 +731,7 @@
 <div id="bsod-overlay">
   <div style="max-width:740px;">
     <div style="background:#c0c0c0; color:#0000aa; display:inline-block; padding:4px 14px; font-weight:900; margin-bottom:18px;">
-      CAMP_95_V2.EXE 強制切換場景
+      CAMP_95_V3.EXE 強制切換場景
     </div>
     <div id="bsod-text" style="font-weight:900; font-size:26px; margin-bottom:14px;"></div>
     <div id="bsod-sub" style="font-size:18px; opacity:0.9;"></div>
@@ -925,29 +758,28 @@ const FIREBASE_CONFIG = {
 
 firebase.initializeApp(FIREBASE_CONFIG);
 const db = firebase.database();
-const ROOM = "camp95_v2";
+const ROOM = "camp95_v3";
 
 // ==========================================
-// 🎭 題庫：四場景 ＋ 三欄怪奇人設 ＋ 情境
+// 🎭 四場景 ＋ 三欄怪奇人設 ＋ 獨立游標色盤
 // ==========================================
 const SCENES = [
   {
-    id: 1, cls: "scene-1", badge: "DAY 1 報到處", title: "X 光機行李安檢",
-    rule: "【安全開箱期】禮物滑過 X 光機曝光！請用抽出的人設與場景，演繹你掏出禮物的瞬間！",
+    id: 1, cls: "scene-1", badge: "DAY 1 報到處 (共3輪)", title: "X 光機行李安檢",
+    rule: "點擊畫面會噴出高壓電流！禮物滑過 X 光機後，用人設與場景演繹掏出禮物的瞬間！",
     bsodT: "正在啟動 DAY 1 報到處 X 光安檢輸送帶...",
     bsodS: "警告：偵測到多名小隊員攜帶極度不合理物品上營。",
     scenarios: [
       "報到處排隊時包包拉鍊突然爆開，這個東西滾到隊輔腳邊，你只好硬著頭皮撿起來解釋！",
       "X 光機突然響起刺耳警報，安檢人員大喊「把裡面那個掏出來！」，全場目光瞬間聚焦在你身上！",
-      "隊輔親切問你「上營有帶什麼特別的嗎？」，你一臉得意地從包包深處掏出了這個！",
-      "你不小心把這個東西掉進報到處的簽到箱，只好在眾目睽睽下把它撈出來解釋用途！"
+      "隊輔親切問你「上營有帶什麼特別的嗎？」，你一臉得意地從包包深處掏出了這個！"
     ]
   },
   {
-    id: 2, cls: "scene-2", badge: "DAY 2 23:30 深夜查房", title: "宿舍書包大突襲（解鎖搶奪！）",
-    rule: "【可開新禮 或 喊出沒收別人的禮物！】隊輔手電筒照過來了，快解釋為什麼半夜抱著這個！",
+    id: 2, cls: "scene-2", badge: "DAY 2 深夜查房 (共4輪)", title: "宿舍書包大突襲",
+    rule: "在畫面點擊或長按會發出暖光！隊輔手電筒照過來了，快解釋為什麼半夜抱著這個！",
     bsodT: "ERROR 23:30 // 隊輔手電筒已照進寢室！",
-    bsodS: "深夜查房開始！本階段解鎖【沒收別人的禮物】，大家小心保管！",
+    bsodS: "深夜查房開始！點擊或長按觸控板可以照亮黑暗的宿舍！",
     scenarios: [
       "半夜 12 點隊輔突然推門用手電筒照你，發現你躲在棉被裡偷玩這個東西！",
       "室友半夜被怪聲吵醒，開燈一看你正一臉認真地對著這個東西做神秘儀式！",
@@ -956,8 +788,8 @@ const SCENES = [
     ]
   },
   {
-    id: 3, cls: "scene-3", badge: "DAY 3 惜別晚會", title: "🤮 集體食物中毒！掏出道具救災",
-    rule: "【終極混亂期】惜別晚會便當壞掉全場狂吐！你必須掏出禮物，用人設強行演繹如何救災！",
+    id: 3, cls: "scene-3", badge: "DAY 3 惜別晚會 (共4輪)", title: "🤮 集體食物中毒！掏出道具救災",
+    rule: "點擊畫面會狂噴綠紫色嘔吐物！惜別晚會便當壞掉全場狂吐，快用禮物處理現場災情！",
     bsodT: "FATAL_ERROR // 惜別晚會便當大腸桿菌超標！",
     bsodS: "現場一片混亂、有人開始吐了！快從包包掏出道具處理眼前的災難！",
     scenarios: [
@@ -968,31 +800,28 @@ const SCENES = [
     ]
   },
   {
-    id: 4, cls: "scene-4", badge: "DAY 4 結業式", title: "二活失物招領處（終局洗牌）",
-    rule: "【終局】最後開箱與結業頒獎！準備見證誰拿下最多「送這什麼勾八」與「ㄅ級分」！",
+    id: 4, cls: "scene-4", badge: "DAY 4 結業式 (共2輪)", title: "二活失物招領處",
+    rule: "點擊畫面會施放慶祝煙火！最後兩位開箱完畢後，立刻進入 20 秒游標狂按結算投票！",
     bsodT: "營期結束 // 正在掃描二活遺留的怪奇失物...",
-    bsodS: "最後機會！準備進入結業式最終認領與頒獎！",
+    bsodS: "最後兩件失物！開完就進入全場游標結算大亂鬥！",
     scenarios: [
       "大合照前夕全場廣播「請遺失這個怪東西的同學到台前認領」，你只好硬著頭皮衝上去拿！",
-      "二活巡邏志工拿著這個東西說要當垃圾丟掉，你激動衝過去搶回來證明它對你多重要！",
-      "結業式感性致詞到一半，你突然從懷裡掏出這個東西說「這五天最感謝的就是它...」！"
+      "二活巡邏志工拿著這個東西說要當垃圾丟掉，你激動衝過去搶回來證明它對你多重要！"
     ]
   }
 ];
 
 const PERSONALITIES = ["超害羞社恐", "色瞇瞇好色", "過度開朗嗨咖", "厭世冷漠", "重度中二病", "愛哭鬼", "陰陽怪氣", "控制狂卷王", "裝熟魔人", "神神叨叨", "玻璃心", "霸道總裁"];
-const AGES = ["剛升高一", "升高二", "升高三指考生", "升大一新鮮人", "82歲慈祥老奶奶", "65歲公園阿北", "1歲半嬰兒", "35歲偽裝高中生的上班族", "剛退伍的學長", "5歲幼稚園大班"];
+const AGES = ["剛升高一", "升高二", "升高三指考生", "升大一新鮮人", "82歲慈祥老奶奶", "65歲公園阿北", "1歲半嬰兒", "35歲偽裝高中生", "剛退伍的學長", "5歲幼稚園大班"];
 const HOBBIES = ["狂練轉音唱歌", "花式跳繩", "騎重機跑山", "幫路邊石頭取名", "對著電風扇講話", "半夜在走廊練太極", "研究水溝蓋花紋", "徒手抓蟑螂", "收集過期發票", "聞別人書包味道", "用鼻孔吹直笛", "跟盆栽談戀愛"];
 
-const CHAOS_EVENTS = [
-  { icon: "🏃", t: "總召突擊巡房！", d: "所有已經拿到禮物的人，立刻把禮物【往左傳一位】！" },
-  { icon: "❄️", t: "宿舍冷氣壞掉.dll", d: "由剛剛開箱的人，指定現場【任意兩位】強制交換禮物！" },
-  { icon: "🎤", t: "突襲練唱驗收！", d: "全場倒數 5 秒，最後一個舉手的人要清唱兩句副歌，否則禮物與下一位強制互換！" },
-  { icon: "🤮", t: "餘波盪漾：又有人吐了！", d: "大家用 3 秒擺出「保護禮物不被吐到」的姿勢，公認最敷衍者與最遠的人交換！" },
-  { icon: "🛡️", t: "獲得【隊輔免死金牌】", d: "剛剛開箱的人獲得防護罩：直到遊戲結束前，沒人可以搶走你的禮物！" }
+// 15 個高飽和、彼此區隔度高的五彩繽紛游標色
+const CURSOR_PALETTE = [
+  "#FFE600", "#FF007F", "#00F0FF", "#39FF14", "#FF5E00",
+  "#BF00FF", "#FF66C4", "#00FFB3", "#FF3131", "#4D4DFF",
+  "#CCFF00", "#FF9900", "#00BFFF", "#FF1493", "#ADFF2F"
 ];
 
-const COLORS = ["#ffe600", "#ff007f", "#00f0ff", "#39ff14", "#ff5e00", "#c77dff", "#ff99c8", "#a9def9"];
 const DEFAULT_GIFT_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#ffe600"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="90">🎁</text></svg>`);
 
 // ==========================================
@@ -1000,12 +829,28 @@ const DEFAULT_GIFT_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg x
 // ==========================================
 let isHost = false;
 let allGifts = {};
+let liveCursors = {};
 let gameState = { phase: "lobby", sceneIdx: 0, currentTurnPlayerId: null, currentTurnPlayerName: "", activeUnbox: null };
 let reactCounts = { b: 0, ta: 0, knife: 0, wtf: 0 };
-let myPlayerId = localStorage.getItem("camp95_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
-let myPlayerName = localStorage.getItem("camp95_pname") || "";
-let myColor = localStorage.getItem("camp95_pcolor") || COLORS[Math.floor(Math.random() * COLORS.length)];
+let myPlayerId = localStorage.getItem("camp95_v3_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
+let myPlayerName = localStorage.getItem("camp95_v3_pname") || "";
+let myColor = localStorage.getItem("camp95_v3_pcolor") || "";
 let compressedPhotoData = "";
+
+// 3 大隨機事件排程（保證共發生 3 次，且記者事件一定在嘔吐關）
+let eventSchedule = { blackoutTurn: 4, reporterTurn: 9, lecturerTurn: 12 };
+let triggeredEvents = { blackout: false, reporter: false, lecturer: false };
+let chaosCountdownInterval = null;
+let chaosCountdownSec = 0;
+
+// 最終結算投票狀態
+let finalVoteActive = false;
+let finalVoteTimer = null;
+
+// 特效畫布粒子與長按狀態
+let fxParticles = [];
+let hostMouseDown = false;
+let hostMousePos = { x: 0, y: 0 };
 
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get("mode") === "player") {
@@ -1013,7 +858,7 @@ if (urlParams.get("mode") === "player") {
 }
 
 // ==========================================
-// 🖥️ 投影端 (HOST) 邏輯
+// 🖥️ 投影端 (HOST) 初始化與特效引擎
 // ==========================================
 function enterHostMode() {
   isHost = true;
@@ -1032,52 +877,226 @@ function enterHostMode() {
     document.getElementById("clock-box").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }, 1000);
 
+  initFxEngine();
   initHostListeners();
 }
 
+function initFxEngine() {
+  const vp = document.getElementById("stage-viewport");
+  const canvas = document.getElementById("fx-canvas");
+  const ctx = canvas.getContext("2d");
+
+  const resize = () => {
+    canvas.width = vp.clientWidth;
+    canvas.height = vp.clientHeight;
+  };
+  resize();
+  new ResizeObserver(resize).observe(vp);
+
+  // 主持人點擊 / 長按舞台觸發特效
+  vp.addEventListener("mousedown", (e) => {
+    if (e.target.closest("button") || e.target.closest(".shelf-gift")) return;
+    const rect = vp.getBoundingClientRect();
+    hostMouseDown = true;
+    hostMousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    spawnSceneFx(hostMousePos.x, hostMousePos.y);
+  });
+  vp.addEventListener("mousemove", (e) => {
+    const rect = vp.getBoundingClientRect();
+    hostMousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  });
+  window.addEventListener("mouseup", () => { hostMouseDown = false; });
+
+  // 60fps 粒子與長按發光渲染迴圈
+  const loop = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 場景 2（宿舍）：長按一直亮著的光暈（包含主持人與所有長按中的手機游標）
+    if (gameState.sceneIdx === 1) {
+      const drawGlow = (gx, gy, col) => {
+        const grad = ctx.createRadialGradient(gx, gy, 8, gx, gy, 115);
+        grad.addColorStop(0, "rgba(255, 255, 210, 0.92)");
+        grad.addColorStop(0.4, col || "rgba(255, 230, 0, 0.45)");
+        grad.addColorStop(1, "rgba(255, 230, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 115, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      if (hostMouseDown) drawGlow(hostMousePos.x, hostMousePos.y);
+      const vpRect = vp.getBoundingClientRect();
+      Object.values(liveCursors).forEach((c) => {
+        if (c && c.pressing && Date.now() - c.ts < 8000) {
+          const px = (c.x / 100) * window.innerWidth - vpRect.left;
+          const py = (c.y / 100) * window.innerHeight - vpRect.top;
+          drawGlow(px, py);
+        }
+      });
+    }
+
+    // 渲染所有粒子與電流
+    for (let i = fxParticles.length - 1; i >= 0; i--) {
+      const p = fxParticles[i];
+      p.life -= p.decay;
+      if (p.life <= 0) { fxParticles.splice(i, 1); continue; }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.kind === "bolt") {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = "#00f0ff";
+        ctx.beginPath();
+        ctx.moveTo(p.pts[0].x, p.pts[0].y);
+        for (let k = 1; k < p.pts.length; k++) ctx.lineTo(p.pts[k].x, p.pts[k].y);
+        ctx.stroke();
+      } else {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        ctx.fillStyle = p.color;
+        if (p.glow) { ctx.shadowBlur = 12; ctx.shadowColor = p.color; }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+function spawnSceneFx(x, y) {
+  const scIdx = gameState.sceneIdx || 0;
+  if (scIdx === 0) {
+    // 場景 1：安檢噴出電流閃電
+    for (let b = 0; b < 5; b++) {
+      let cx = x, cy = y;
+      const pts = [{ x: cx, y: cy }];
+      const angle = Math.random() * Math.PI * 2;
+      for (let s = 0; s < 5; s++) {
+        cx += Math.cos(angle) * 22 + (Math.random() - 0.5) * 28;
+        cy += Math.sin(angle) * 22 + (Math.random() - 0.5) * 28;
+        pts.push({ x: cx, y: cy });
+      }
+      fxParticles.push({ kind: "bolt", pts, color: Math.random() > 0.3 ? "#00f0ff" : "#ffffff", life: 1, decay: 0.09 });
+    }
+  } else if (scIdx === 1) {
+    // 場景 2：宿舍發光閃點
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 1 + Math.random() * 3;
+      fxParticles.push({ kind: "dot", x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, gravity: 0, size: 4 + Math.random() * 4, color: "#fff59d", glow: true, life: 1, decay: 0.035 });
+    }
+  } else if (scIdx === 2) {
+    // 場景 3：狂噴綠色或紫色嘔吐物
+    const vomitCols = ["#39ff14", "#76ff03", "#9d00ff", "#c77dff", "#b2ff59"];
+    for (let i = 0; i < 28; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 2 + Math.random() * 7;
+      fxParticles.push({
+        kind: "dot", x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, gravity: 0.28,
+        size: 5 + Math.random() * 8, color: vomitCols[Math.floor(Math.random() * vomitCols.length)],
+        glow: false, life: 1, decay: 0.02
+      });
+    }
+  } else {
+    // 場景 4：失物招領煙火特效
+    const fwCols = ["#ffe600", "#ff007f", "#00f0ff", "#39ff14", "#ff5e00", "#ffffff"];
+    const baseCol = fwCols[Math.floor(Math.random() * fwCols.length)];
+    for (let i = 0; i < 36; i++) {
+      const a = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.2;
+      const sp = 2.5 + Math.random() * 6;
+      fxParticles.push({
+        kind: "dot", x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, gravity: 0.1,
+        size: 3 + Math.random() * 3, color: Math.random() > 0.3 ? baseCol : "#ffffff",
+        glow: true, life: 1, decay: 0.018
+      });
+    }
+  }
+}
+
 function initHostListeners() {
-  // 1. 監聽所有登記的禮物
   db.ref(`${ROOM}/gifts`).on("value", (snap) => {
     allGifts = snap.val() || {};
     renderLobbyGifts();
     renderGiftShelf();
+    renderRevealedList();
+    if (finalVoteActive) renderFinalVoteGrid();
   });
 
-  // 2. 監聽遊戲狀態
   db.ref(`${ROOM}/gameState`).on("value", (snap) => {
     const val = snap.val();
-    if (!val) {
-      db.ref(`${ROOM}/gameState`).set(gameState);
-      return;
-    }
+    if (!val) { db.ref(`${ROOM}/gameState`).set(gameState); return; }
     const prevUnboxId = gameState.activeUnbox?.giftId;
     gameState = val;
     applyHostGameState(prevUnboxId);
   });
 
-  // 3. 監聽在線人數
   db.ref(`${ROOM}/online`).on("value", (snap) => {
     const cnt = snap.exists() ? Object.keys(snap.val()).length : 0;
     document.getElementById("online-count").textContent = `線上：${cnt} 人`;
   });
 
-  // 4. 監聽即時游標
+  // 監聽即時游標（含點擊觸發場景特效）
   db.ref(`${ROOM}/cursors`).on("value", (snap) => {
-    renderLiveCursors(snap.val() || {});
+    const prev = liveCursors;
+    liveCursors = snap.val() || {};
+    renderLiveCursors(liveCursors);
+
+    // 若某人剛按下觸控板，於投影舞台對應位置觸發場景特效
+    const vp = document.getElementById("stage-viewport");
+    const vpRect = vp.getBoundingClientRect();
+    Object.keys(liveCursors).forEach((pid) => {
+      const cur = liveCursors[pid];
+      const old = prev[pid];
+      if (cur && cur.pressing && (!old || !old.pressing)) {
+        const px = (cur.x / 100) * window.innerWidth - vpRect.left;
+        const py = (cur.y / 100) * window.innerHeight - vpRect.top;
+        if (px >= 0 && py >= 0 && px <= vpRect.width && py <= vpRect.height) {
+          spawnSceneFx(px, py);
+        }
+      }
+    });
   });
 
-  // 5. 監聽四大評價與彈幕
+  // 監聽四大評價與彈幕
   const reactRef = db.ref(`${ROOM}/reactions`);
   reactRef.remove();
   reactRef.on("child_added", (snap) => {
     const data = snap.val();
     if (!data) return;
     spawnChaosPopup(data.sender || "小隊員", data.label);
-    if (data.type && reactCounts[data.type] !== undefined) {
+
+    if (finalVoteActive && data.type && ["b", "ta", "knife", "wtf"].includes(data.type)) {
+      // 最終結算投票模式：依該玩家游標位置加分給對應禮物！
+      const cur = liveCursors[data.senderId];
+      if (cur) {
+        const px = (cur.x / 100) * window.innerWidth;
+        const py = (cur.y / 100) * window.innerHeight;
+        const cards = document.querySelectorAll(".vote-gift-card");
+        cards.forEach((card) => {
+          const r = card.getBoundingClientRect();
+          if (px >= r.left && px <= r.right && py >= r.top && py <= r.bottom) {
+            const gid = card.dataset.gid;
+            if (gid && allGifts[gid]) {
+              db.ref(`${ROOM}/gifts/${gid}/scores/${data.type}`).transaction((v) => (v || 0) + 1);
+              card.classList.add("hit-flash");
+              setTimeout(() => card.classList.remove("hit-flash"), 160);
+            }
+          }
+        });
+      }
+    } else if (data.type && reactCounts[data.type] !== undefined) {
+      // 平常開箱演戲模式：加進本輪統計與目前開箱禮物的累計分數
       reactCounts[data.type]++;
       updateReactionUI();
+      if (gameState.activeUnbox?.giftId) {
+        db.ref(`${ROOM}/gifts/${gameState.activeUnbox.giftId}/scores/${data.type}`).transaction((v) => (v || 0) + 1);
+      }
     }
-    addLog(`${data.sender}：${data.label}`);
   });
 }
 
@@ -1089,26 +1108,25 @@ function applyHostGameState(prevUnboxId) {
   if (gameState.currentTurnPlayerName) {
     turnPill.textContent = `🎯 現在輪到：${gameState.currentTurnPlayerName}`;
     document.getElementById("idle-main-text").textContent = `🎯 輪到【${gameState.currentTurnPlayerName}】選禮物！`;
-    document.getElementById("idle-sub-text").textContent = `${gameState.currentTurnPlayerName} 請看你的手機畫面挑選行李（或主持人直接點下方縮圖）`;
+    document.getElementById("idle-sub-text").textContent = `${gameState.currentTurnPlayerName} 請看手機挑選行李（主持人也可直接點下方縮圖）`;
   } else {
     turnPill.textContent = "等待抽下一位...";
     document.getElementById("idle-main-text").textContent = "按右上角「🎯 下一位選禮」抽人！";
   }
 
-  // 處理開箱動畫與人設顯示
   const unboxCard = document.getElementById("unbox-stage-card");
   const idleHint = document.getElementById("stage-idle-hint");
   if (gameState.activeUnbox) {
     idleHint.style.display = "none";
     if (prevUnboxId !== gameState.activeUnbox.giftId) {
-      playUnboxSequence(gameState.activeUnbox);
+      playSceneUnboxAnimation(gameState.activeUnbox);
     } else {
       showUnboxCardContent(gameState.activeUnbox);
     }
   } else {
     unboxCard.classList.remove("active");
     idleHint.style.display = "block";
-    document.getElementById("xray-gift-mover").style.display = "none";
+    document.getElementById("unbox-anim-stage").style.display = "none";
   }
 }
 
@@ -1125,44 +1143,40 @@ function renderSceneStage(idx) {
   if (idx === 0) {
     fx.innerHTML = `<div class="xray-belt"></div><div class="xray-tunnel"><div class="xray-laser"></div></div>`;
   } else if (idx === 1) {
-    fx.innerHTML = `<div class="flashlight-beam"></div><div style="position:absolute; top:12px; right:16px; color:#ff007f; font-weight:900; font-size:14px;">🔦 23:30 宿舍查房中...</div>`;
+    fx.innerHTML = `<div class="flashlight-beam"></div><div style="position:absolute; top:12px; right:16px; color:#ff007f; font-weight:900; font-size:14px;">🔦 23:30 宿舍查房中（長按畫面發光）</div>`;
   } else if (idx === 2) {
-    fx.innerHTML = `
-      <div class="toxic-float" style="left:12%; animation-delay:0s;">🤮</div>
-      <div class="toxic-float" style="left:35%; animation-delay:1.5s;">☣️</div>
-      <div class="toxic-float" style="left:65%; animation-delay:0.8s;">🤢</div>
-      <div class="toxic-float" style="left:84%; animation-delay:2.4s;">🧻</div>
-      <div style="position:absolute; top:10px; left:16px; background:#39ff14; color:#000; padding:3px 10px; font-weight:900; border:2px solid #000;">🚨 惜別晚會食物中毒警報 🚨</div>
-    `;
+    fx.innerHTML = `<div style="position:absolute; top:10px; left:16px; background:#39ff14; color:#000; padding:3px 10px; font-weight:900; border:2px solid #000;">🚨 惜別晚會食物中毒警報（點擊噴吐）🚨</div>`;
   } else {
-    fx.innerHTML = `<div class="spotlight-cone"></div><div style="position:absolute; top:12px; right:16px; color:#ffe600; font-weight:900; font-size:15px;">📢 二活失物招領處</div>`;
+    fx.innerHTML = `<div class="spotlight-cone"></div><div style="position:absolute; top:12px; right:16px; color:#ffe600; font-weight:900; font-size:15px;">🎆 二活失物招領處（點擊放煙火）</div>`;
   }
 }
 
-function playUnboxSequence(unbox) {
+// 四場景專屬開箱過場動畫
+function playSceneUnboxAnimation(unbox) {
   resetReactionCounts();
-  addLog(`🎁 ${unbox.pickerName} 挑選了禮物，開始開箱！`);
   const unboxCard = document.getElementById("unbox-stage-card");
+  unboxCard.classList.remove("active");
 
-  if (gameState.sceneIdx === 0) {
-    // 場景 1 專屬：禮物滑過 X 光機動畫
-    unboxCard.classList.remove("active");
-    const mover = document.getElementById("xray-gift-mover");
-    document.getElementById("xray-gift-img").src = unbox.photo || DEFAULT_GIFT_IMG;
-    mover.style.display = "flex";
-    mover.classList.remove("scanning");
-    void mover.offsetWidth;
-    mover.classList.add("scanning");
+  const stage = document.getElementById("unbox-anim-stage");
+  const photo = unbox.photo || DEFAULT_GIFT_IMG;
+  const idx = gameState.sceneIdx || 0;
 
-    setTimeout(() => {
-      mover.style.display = "none";
-      showUnboxCardContent(unbox);
-      animatePersonaRoll(unbox);
-    }, 3100);
+  if (idx === 0) {
+    stage.innerHTML = `<div class="anim-xray-box"><img src="${photo}" /></div>`;
+  } else if (idx === 1) {
+    stage.innerHTML = `<div class="anim-dorm-wrap"><div class="anim-dorm-beam"></div><img class="anim-dorm-gift" src="${photo}" /></div>`;
+  } else if (idx === 2) {
+    stage.innerHTML = `<div class="anim-vomit-wrap"><div class="vomit-kid">🤮</div><div class="vomit-stream"></div><img class="vomit-gift" src="${photo}" /></div>`;
   } else {
+    stage.innerHTML = `<div class="anim-box-wrap"><img class="box-gift" src="${photo}" /><div class="cardboard-box">📦 失物招領箱</div></div>`;
+  }
+
+  stage.style.display = "flex";
+  setTimeout(() => {
+    stage.style.display = "none";
     showUnboxCardContent(unbox);
     animatePersonaRoll(unbox);
-  }
+  }, idx === 0 ? 2800 : 2300);
 }
 
 function showUnboxCardContent(unbox) {
@@ -1206,21 +1220,236 @@ function rerollPersona() {
   animatePersonaRoll(updated);
 }
 
-function finishCurrentUnbox() {
+// 演完後：戲劇性公布禮物本體並記錄
+function dramaticRevealGift() {
+  const unbox = gameState.activeUnbox;
+  if (!unbox) return;
+  const gift = allGifts[unbox.giftId];
+  if (!gift) return;
+
+  db.ref(`${ROOM}/gifts/${unbox.giftId}/revealed`).set(true);
+
+  const ov = document.getElementById("dramatic-overlay");
+  const box = document.getElementById("dramatic-content");
+  box.innerHTML = `
+    <div style="font-size:20px; letter-spacing:4px; color:var(--dada-cyan); font-weight:900;">🔦 戲劇性揭曉禮物本體 🔦</div>
+    <img src="${gift.photo || DEFAULT_GIFT_IMG}" style="width:200px; height:200px; object-fit:cover; border:5px solid var(--dada-yellow); box-shadow:0 0 50px var(--dada-yellow); margin:18px 0;" />
+    <div style="font-size:48px; font-weight:900; color:var(--dada-yellow); text-shadow:4px 4px 0 #000; margin-bottom:10px;">
+      「${gift.secret || "神祕無名物"}」
+    </div>
+    <div style="font-size:22px; font-weight:900; margin-bottom:26px;">
+      由 <span style="color:var(--dada-pink);">${gift.donorName}</span> 帶上營隊 → 被 <span style="color:var(--dada-green);">${unbox.pickerName}</span> 抽走！
+    </div>
+    <button class="win95-btn green" style="padding:14px 32px; font-size:20px;" onclick="closeDramaticAndNext()">
+      ✅ 記錄完成！準備換下一位
+    </button>
+  `;
+  ov.style.display = "flex";
+}
+
+function closeDramaticAndNext() {
+  document.getElementById("dramatic-overlay").style.display = "none";
   db.ref(`${ROOM}/gameState/activeUnbox`).set(null);
-  const pickedCnt = Object.values(allGifts).filter(g => g.status === "picked").length;
+
+  const revealedCnt = Object.values(allGifts).filter(g => g.revealed).length;
   const totalCnt = Object.keys(allGifts).length;
-  // 依進度自動藍屏換場景（約 1/3, 2/3, 最後 2 位）
-  if (totalCnt >= 4) {
-    const t1 = Math.max(2, Math.round(totalCnt * 0.3));
-    const t2 = Math.max(4, Math.round(totalCnt * 0.62));
-    const t3 = Math.max(6, totalCnt - 2);
-    if (pickedCnt === t1 && gameState.sceneIdx === 0) triggerSceneTransition(1);
-    else if (pickedCnt === t2 && gameState.sceneIdx === 1) triggerSceneTransition(2);
-    else if (pickedCnt === t3 && gameState.sceneIdx === 2) triggerSceneTransition(3);
+
+  // 1. 檢查是否該觸發 3 大隨機事件之一
+  if (revealedCnt === eventSchedule.blackoutTurn && !triggeredEvents.blackout) {
+    triggeredEvents.blackout = true;
+    showSpecificChaosEvent("blackout");
+  } else if (revealedCnt === eventSchedule.reporterTurn && !triggeredEvents.reporter) {
+    triggeredEvents.reporter = true;
+    showSpecificChaosEvent("reporter");
+  } else if (revealedCnt === eventSchedule.lecturerTurn && !triggeredEvents.lecturer) {
+    triggeredEvents.lecturer = true;
+    showSpecificChaosEvent("lecturer");
+  }
+
+  // 2. 精準場次跳轉：3 -> 4(累計7) -> 4(累計11) -> 2(累計13進入結算)
+  if (revealedCnt === 3 && gameState.sceneIdx === 0) {
+    triggerSceneTransition(1);
+  } else if (revealedCnt === 7 && gameState.sceneIdx === 1) {
+    triggerSceneTransition(2);
+  } else if (revealedCnt === 11 && gameState.sceneIdx === 2) {
+    triggerSceneTransition(3);
+  } else if (totalCnt > 0 && revealedCnt >= totalCnt) {
+    setTimeout(() => startFinalVotingPhase(), 600);
   }
 }
 
+// ==========================================
+// ⚡ 3 大專屬隨機事件（含倒數與點名已有禮物的玩家）
+// ==========================================
+function showSpecificChaosEvent(type) {
+  const owners = Object.values(allGifts).filter(g => g.pickedByName).map(g => g.pickedByName);
+  const chosenPlayer = owners.length > 0 ? owners[Math.floor(Math.random() * owners.length)] : "剛抽完禮物的同學";
+
+  const timerBox = document.getElementById("chaos-timer-box");
+  if (chaosCountdownInterval) clearInterval(chaosCountdownInterval);
+
+  if (type === "blackout") {
+    document.getElementById("chaos-icon").textContent = "🔦";
+    document.getElementById("chaos-title").textContent = "突發事件：大停電！躲貓貓抓人";
+    document.getElementById("chaos-desc").innerHTML =
+      `突然停電了！倒數 <b>30 秒</b> 大家趕快找地方躲！<br/>點名 <span style="background:var(--dada-pink); color:#fff; padding:2px 8px;">${chosenPlayer}</span> 閉上眼睛，倒數結束後開始抓人，<br/><b>前三個被抓到的人就要接受懲罰！</b>`;
+    chaosCountdownSec = 30;
+    document.getElementById("chaos-timer-num").textContent = "30";
+    timerBox.style.display = "block";
+  } else if (type === "reporter") {
+    document.getElementById("chaos-icon").textContent = "🎤";
+    document.getElementById("chaos-title").textContent = "突發新聞：記者聞訊趕來採訪！";
+    document.getElementById("chaos-desc").innerHTML =
+      `惜別晚會集體嘔吐上新聞了！<br/>點名 <span style="background:var(--dada-cyan); color:#000; padding:2px 8px;">${chosenPlayer}</span> 立刻變身記者！<br/>大家倒數 <b>20 秒</b> 把手上的禮物藏起來，記者開始找禮物後，<br/><b>第一個被找到禮物的人就要接受懲罰！</b>`;
+    chaosCountdownSec = 20;
+    document.getElementById("chaos-timer-num").textContent = "20";
+    timerBox.style.display = "block";
+  } else {
+    document.getElementById("chaos-icon").textContent = "🧑‍🏫";
+    document.getElementById("chaos-title").textContent = "突發事件：講師來了！！";
+    document.getElementById("chaos-desc").innerHTML =
+      `講師提前抵達現場了！<br/><b>所有人立刻從門口站成一排迎接講師！</b><br/>最慢站入隊伍的人就要接受懲罰！`;
+    timerBox.style.display = "none";
+  }
+  document.getElementById("chaos-modal").classList.add("active");
+}
+
+function triggerRandomEventManual() {
+  const pool = [];
+  if (!triggeredEvents.blackout) pool.push("blackout");
+  if (!triggeredEvents.reporter) pool.push("reporter");
+  if (!triggeredEvents.lecturer) pool.push("lecturer");
+  const pick = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : ["blackout", "reporter", "lecturer"][Math.floor(Math.random() * 3)];
+  triggeredEvents[pick] = true;
+  showSpecificChaosEvent(pick);
+}
+
+function startChaosCountdown() {
+  if (chaosCountdownInterval) clearInterval(chaosCountdownInterval);
+  const numEl = document.getElementById("chaos-timer-num");
+  chaosCountdownInterval = setInterval(() => {
+    chaosCountdownSec--;
+    numEl.textContent = chaosCountdownSec <= 0 ? "時間到！" : chaosCountdownSec;
+    if (chaosCountdownSec <= 0) clearInterval(chaosCountdownInterval);
+  }, 1000);
+}
+
+function closeChaosModal() {
+  if (chaosCountdownInterval) clearInterval(chaosCountdownInterval);
+  closeModal("chaos-modal");
+}
+
+// ==========================================
+// 🏆 最終結算投票（10秒預備 → 20秒游標狂按 → 聚光燈頒獎）
+// ==========================================
+function startFinalVotingPhase() {
+  finalVoteActive = true;
+  document.getElementById("final-vote-overlay").style.display = "flex";
+  document.getElementById("btn-show-awards").style.display = "none";
+  renderFinalVoteGrid();
+
+  let prepSec = 10;
+  const statusEl = document.getElementById("final-vote-status");
+  const timerEl = document.getElementById("final-vote-timer");
+  statusEl.textContent = "⏳ 預備！10秒後開始：把游標移到禮物上狂按四個評分！";
+  timerEl.textContent = prepSec + "s";
+
+  if (finalVoteTimer) clearInterval(finalVoteTimer);
+  finalVoteTimer = setInterval(() => {
+    prepSec--;
+    timerEl.textContent = prepSec + "s";
+    if (prepSec <= 0) {
+      clearInterval(finalVoteTimer);
+      // 開始 20 秒狂按
+      let voteSec = 20;
+      statusEl.textContent = "🔥 限時 20 秒！游標指到哪個禮物就給哪個禮物狂按評分！";
+      timerEl.style.color = "var(--dada-pink)";
+      timerEl.textContent = voteSec + "s";
+      finalVoteTimer = setInterval(() => {
+        voteSec--;
+        timerEl.textContent = voteSec + "s";
+        if (voteSec <= 0) {
+          clearInterval(finalVoteTimer);
+          finalVoteActive = false;
+          statusEl.textContent = "🛑 投票時間結束！準備揭曉最佳與最爛禮物！";
+          document.getElementById("btn-show-awards").style.display = "inline-flex";
+        }
+      }, 1000);
+    }
+  }, 1000);
+}
+
+function renderFinalVoteGrid() {
+  const grid = document.getElementById("final-vote-grid");
+  grid.innerHTML = "";
+  Object.values(allGifts).forEach((g) => {
+    const s = g.scores || { b: 0, ta: 0, knife: 0, wtf: 0 };
+    const card = document.createElement("div");
+    card.className = "vote-gift-card";
+    card.dataset.gid = g.id;
+    card.innerHTML = `
+      <img src="${g.photo || DEFAULT_GIFT_IMG}" />
+      <div style="font-weight:900; font-size:14px; margin:4px 0;">${g.secret || g.hint}</div>
+      <div style="font-size:11px; color:#555; font-weight:800;">送禮：${g.donorName}</div>
+      <div style="display:flex; justify-content:space-around; font-size:12px; font-weight:900; margin-top:6px; background:#eee; padding:3px; border:1px solid #000;">
+        <span>💯${s.b || 0}</span><span>🚨${s.ta || 0}</span><span>🔪${s.knife || 0}</span><span>💀${s.wtf || 0}</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function revealFinalAwardsSequence() {
+  const list = Object.values(allGifts);
+  const byBest = [...list].sort((a, b) => (b.scores?.b || 0) - (a.scores?.b || 0));
+  const byWorst = [...list].sort((a, b) => (b.scores?.wtf || 0) - (a.scores?.wtf || 0));
+
+  const best = byBest[0];
+  const worst3 = byWorst.slice(0, 3);
+
+  const ov = document.getElementById("dramatic-overlay");
+  const box = document.getElementById("dramatic-content");
+  ov.style.display = "flex";
+
+  // 第一段：公布最佳禮物（ㄅ級分最高）
+  box.innerHTML = `
+    <div style="font-size:22px; letter-spacing:5px; color:var(--dada-yellow); font-weight:900;">✨ 全場聚光燈・最佳禮物得主 ✨</div>
+    <div style="font-size:18px; margin:8px 0 18px; color:var(--dada-cyan);">獲得最多【💯 ㄅ級分】的王者是...</div>
+    ${best ? `
+      <img src="${best.photo || DEFAULT_GIFT_IMG}" style="width:210px; height:210px; object-fit:cover; border:6px solid var(--dada-yellow); box-shadow:0 0 60px var(--dada-yellow);" />
+      <div style="font-size:48px; font-weight:900; color:var(--dada-yellow); margin:14px 0 6px;">🏆 ${best.secret || best.hint}</div>
+      <div style="font-size:26px; font-weight:900;">送禮人：<span style="color:var(--dada-green);">${best.donorName}</span>（共 ${best.scores?.b || 0} 票 ㄅ級分）</div>
+    ` : ""}
+    <button class="win95-btn pink" style="margin-top:28px; padding:12px 28px; font-size:18px;" onclick="revealWorstThree()">
+      💀 接下來...公布最爛禮物前三名！
+    </button>
+  `;
+
+  window.revealWorstThree = () => {
+    box.innerHTML = `
+      <div style="font-size:24px; letter-spacing:4px; color:var(--dada-pink); font-weight:900;">💀 公開處刑・送這什麼勾八 TOP 3 💀</div>
+      <div style="font-size:16px; margin:8px 0 22px; opacity:0.85;">以下三位送禮人請出列接受懲罰！</div>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; width:100%;">
+        ${worst3.map((g, idx) => `
+          <div style="background:#180712; border:4px solid var(--dada-pink); box-shadow:0 0 30px rgba(255,0,127,0.4); padding:14px;">
+            <div class="dada-tag pink" style="font-size:16px; margin-bottom:8px;">最爛第 ${idx + 1} 名</div>
+            <img src="${g.photo || DEFAULT_GIFT_IMG}" style="width:130px; height:130px; object-fit:cover; border:3px solid #fff; margin:6px auto; display:block;" />
+            <div style="font-size:22px; font-weight:900; color:var(--dada-yellow); margin:6px 0;">${g.secret || g.hint}</div>
+            <div style="font-size:18px; font-weight:900;">送禮人：${g.donorName}</div>
+            <div style="font-size:15px; color:var(--dada-green); font-weight:900; margin-top:4px;">💀 ${g.scores?.wtf || 0} 票勾八</div>
+          </div>
+        `).join("")}
+      </div>
+      <button class="win95-btn cyan" style="margin-top:26px; padding:10px 26px; font-size:16px;" onclick="document.getElementById('dramatic-overlay').style.display='none'">
+        關閉頒獎畫面
+      </button>
+    `;
+  };
+}
+
+// ==========================================
+// 📋 輔助渲染與控制
+// ==========================================
 function renderLobbyGifts() {
   const list = Object.values(allGifts);
   document.getElementById("lobby-reg-count").textContent = `已登記：${list.length} 人`;
@@ -1230,7 +1459,7 @@ function renderLobbyGifts() {
     const card = document.createElement("div");
     card.style.cssText = "background:#fff; border:3px solid #000; box-shadow:4px 4px 0 #000; padding:6px; text-align:center;";
     card.innerHTML = `
-      <img src="${g.photo || DEFAULT_GIFT_IMG}" style="width:100%; height:95px; object-fit:cover; border:2px solid #000;" />
+      <img src="${g.photo || DEFAULT_GIFT_IMG}" style="width:100%; height:90px; object-fit:cover; border:2px solid #000;" />
       <div style="font-weight:900; font-size:14px; margin-top:4px;">${g.donorName}</div>
       <div style="font-size:11px; color:#444; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.hint}</div>
     `;
@@ -1250,45 +1479,63 @@ function renderGiftShelf() {
     el.className = `shelf-gift ${g.status === "picked" ? "picked" : ""}`;
     el.onclick = () => {
       if (g.status === "picked") return;
-      const picker = gameState.currentTurnPlayerName || "主持人代開";
-      triggerGiftPick(g.id, gameState.currentTurnPlayerId || "host", picker);
+      triggerGiftPick(g.id, gameState.currentTurnPlayerId || "host", gameState.currentTurnPlayerName || "主持人代開");
     };
     el.innerHTML = `
       <img src="${g.photo || DEFAULT_GIFT_IMG}" />
-      <div class="hint">#${i + 1} ${g.hint}</div>
+      <div class="hint">#${i + 1} ${g.revealed ? g.secret : g.hint}</div>
       ${g.status === "picked" ? `<div style="font-size:10px; background:#ff007f; color:#fff; font-weight:900;">${g.pickedByName}</div>` : ""}
     `;
     shelf.appendChild(el);
   });
 }
 
-function startGameFromLobby() {
-  if (Object.keys(allGifts).length === 0) {
-    alert("還沒有人登記禮物喔！可以按「🤖 新增測試假人」試玩，或請大家掃碼報到。");
+function renderRevealedList() {
+  const box = document.getElementById("revealed-list");
+  const rev = Object.values(allGifts).filter(g => g.revealed);
+  if (rev.length === 0) {
+    box.innerHTML = `<div style="color:#777;">尚未揭曉任何禮物...</div>`;
     return;
   }
+  box.innerHTML = rev.map((g, i) => `
+    <div style="border-bottom:1px dashed #aaa; padding:4px 0;">
+      <b>${i + 1}. ${g.secret || "未知"}</b><br/>
+      <span style="color:#555;">送：${g.donorName} → 抽：${g.pickedByName}</span>
+    </div>
+  `).join("");
+}
+
+function startGameFromLobby() {
+  const cnt = Object.keys(allGifts).length;
+  if (cnt === 0) { alert("還沒有人登記禮物喔！"); return; }
+  // 隨機排定 3 次突發事件的輪次（記者事件保證在嘔吐關：第 8~11 輪）
+  eventSchedule = {
+    blackoutTurn: 2 + Math.floor(Math.random() * 5), // 第 2~6 輪
+    reporterTurn: 8 + Math.floor(Math.random() * 4), // 第 8~11 輪（嘔吐關）
+    lecturerTurn: Math.min(cnt, 11 + Math.floor(Math.random() * 2)) // 第 11~12 輪
+  };
+  triggeredEvents = { blackout: false, reporter: false, lecturer: false };
   db.ref(`${ROOM}/gameState`).update({ phase: "playing", sceneIdx: 0, activeUnbox: null });
-  addLog("🚀 營隊正式開始！進入 DAY 1 報到處安檢。");
 }
 
 function backToLobby() {
+  finalVoteActive = false;
+  document.getElementById("final-vote-overlay").style.display = "none";
   db.ref(`${ROOM}/gameState/phase`).set("lobby");
 }
 
 function pickNextTurn() {
-  const list = Object.values(allGifts);
-  const remainingPlayers = list.filter(g => !g.hasPicked);
-  if (remainingPlayers.length === 0) {
-    alert("所有人都選完禮物了！可以點左下角「🏆 結業頒獎」囉！");
+  const remaining = Object.values(allGifts).filter(g => !g.hasPicked);
+  if (remaining.length === 0) {
+    startFinalVotingPhase();
     return;
   }
-  const chosen = remainingPlayers[Math.floor(Math.random() * remainingPlayers.length)];
+  const chosen = remaining[Math.floor(Math.random() * remaining.length)];
   db.ref(`${ROOM}/gameState`).update({
     currentTurnPlayerId: chosen.donorId,
     currentTurnPlayerName: chosen.donorName,
     activeUnbox: null
   });
-  addLog(`🎯 系統點名：【${chosen.donorName}】輪到你選禮物！`);
 }
 
 function triggerGiftPick(giftId, pickerId, pickerName) {
@@ -1296,20 +1543,14 @@ function triggerGiftPick(giftId, pickerId, pickerName) {
   if (!gift || gift.status === "picked") return;
   const sc = SCENES[gameState.sceneIdx || 0];
   const unboxData = {
-    giftId,
-    pickerName,
-    photo: gift.photo || DEFAULT_GIFT_IMG,
-    hint: gift.hint,
+    giftId, pickerName, photo: gift.photo || DEFAULT_GIFT_IMG, hint: gift.hint,
     personality: PERSONALITIES[Math.floor(Math.random() * PERSONALITIES.length)],
     age: AGES[Math.floor(Math.random() * AGES.length)],
     hobby: HOBBIES[Math.floor(Math.random() * HOBBIES.length)],
     scenario: sc.scenarios[Math.floor(Math.random() * sc.scenarios.length)]
   };
   db.ref(`${ROOM}/gifts/${giftId}`).update({ status: "picked", pickedBy: pickerId, pickedByName: pickerName });
-  // 標記該玩家已經選過
-  if (allGifts[pickerId]) {
-    db.ref(`${ROOM}/gifts/${pickerId}/hasPicked`).set(true);
-  }
+  if (allGifts[pickerId]) db.ref(`${ROOM}/gifts/${pickerId}/hasPicked`).set(true);
   db.ref(`${ROOM}/gameState`).update({ activeUnbox: unboxData });
 }
 
@@ -1322,46 +1563,20 @@ function triggerSceneTransition(nextIdx) {
   setTimeout(() => {
     bsod.style.display = "none";
     db.ref(`${ROOM}/gameState/sceneIdx`).set(nextIdx);
-    addLog(`⚠️ 系統已切換至：${sc.badge} - ${sc.title}`);
-  }, 2600);
+  }, 2400);
 }
 
-function nextSceneManual() {
-  const next = ((gameState.sceneIdx || 0) + 1) % SCENES.length;
-  triggerSceneTransition(next);
-}
-
-function triggerChaosEvent() {
-  const ev = CHAOS_EVENTS[Math.floor(Math.random() * CHAOS_EVENTS.length)];
-  document.getElementById("chaos-icon").textContent = ev.icon;
-  document.getElementById("chaos-title").textContent = ev.t;
-  document.getElementById("chaos-desc").textContent = ev.d;
-  document.getElementById("chaos-modal").classList.add("active");
-  addLog(`⚡ 突發事件：${ev.t}`);
-}
-
-function showFinaleAwards() {
-  document.getElementById("chaos-icon").textContent = "🏆";
-  document.getElementById("chaos-title").textContent = "結業式：終極特權頒獎！";
-  document.getElementById("chaos-desc").innerHTML =
-    `💯 <b>ㄅ級分之王</b>：獲得【鎖定禮物防護罩】，沒人能搶！<br/><br/>💀 <b>送這什麼勾八大獎</b>：獲得【最後一次強制跟全場任一人交換】的終極特權！`;
-  document.getElementById("chaos-modal").classList.add("active");
-}
+function nextSceneManual() { triggerSceneTransition(((gameState.sceneIdx || 0) + 1) % SCENES.length); }
 
 function addBotPlayer() {
   const botId = "bot_" + Math.random().toString(36).slice(2, 6);
-  const botNames = ["測試阿明", "測試小花", "測試總召", "測試鼓手", "測試主唱"];
-  const botHints = ["摸起來硬硬的", "晚上練唱會用到", "我媽塞給我的", "聞起來有謎之香氣", "重量超乎想像"];
-  const name = botNames[Math.floor(Math.random() * botNames.length)] + Math.floor(Math.random() * 99);
+  const idx = Object.keys(allGifts).length;
   db.ref(`${ROOM}/gifts/${botId}`).set({
-    id: botId,
-    donorId: botId,
-    donorName: name,
-    photo: DEFAULT_GIFT_IMG,
-    hint: botHints[Math.floor(Math.random() * botHints.length)],
-    secret: "測試用神秘禮物",
-    status: "available",
-    hasPicked: false
+    id: botId, donorId: botId, donorName: "測試隊員" + (idx + 1),
+    photo: DEFAULT_GIFT_IMG, hint: "摸起來怪怪的 #" + (idx + 1),
+    secret: ["過期暖暖包", "阿嬤的假牙盒", "超巨型馬桶吸盤", "簽名空白支票", "一顆大白菜"][idx % 5],
+    status: "available", hasPicked: false, revealed: false,
+    scores: { b: 0, ta: 0, knife: 0, wtf: 0 }
   });
 }
 
@@ -1376,13 +1591,13 @@ function renderLiveCursors(cursorsObj) {
   layer.innerHTML = "";
   const now = Date.now();
   Object.values(cursorsObj).forEach((c) => {
-    if (!c || (now - c.ts > 20000)) return; // 20秒沒動自動淡出
+    if (!c || (now - c.ts > 20000)) return;
     const el = document.createElement("div");
     el.className = "live-cursor";
     el.style.left = c.x + "vw";
     el.style.top = c.y + "vh";
     el.innerHTML = `
-      <svg width="20" height="20" viewBox="0 0 24 24" style="filter:drop-shadow(2px 2px 0 #000);">
+      <svg width="22" height="22" viewBox="0 0 24 24" style="filter:drop-shadow(2px 2px 0 #000);">
         <path d="M2 2 L2 20 L7 15 L11 22 L14 20 L10 13 L17 13 Z" fill="${c.color || '#ffe600'}" stroke="#000" stroke-width="2"/>
       </svg>
       <div class="cursor-name" style="background:${c.color || '#ffe600'};">${c.name}</div>
@@ -1401,7 +1616,7 @@ function spawnChaosPopup(sender, text) {
     <div style="padding:7px 12px; font-weight:900; font-size:16px;">${text}</div>
   `;
   document.body.appendChild(pop);
-  setTimeout(() => pop.remove(), 2200);
+  setTimeout(() => pop.remove(), 2100);
 }
 
 function updateReactionUI() {
@@ -1410,16 +1625,7 @@ function updateReactionUI() {
   document.getElementById("cnt-knife").textContent = reactCounts.knife;
   document.getElementById("cnt-wtf").textContent = reactCounts.wtf;
 }
-function resetReactionCounts() {
-  reactCounts = { b: 0, ta: 0, knife: 0, wtf: 0 };
-  updateReactionUI();
-}
-function addLog(msg) {
-  const box = document.getElementById("event-log");
-  const line = document.createElement("div");
-  line.textContent = `> ${msg}`;
-  box.prepend(line);
-}
+function resetReactionCounts() { reactCounts = { b: 0, ta: 0, knife: 0, wtf: 0 }; updateReactionUI(); }
 function openQrModal() { document.getElementById("qr-modal").classList.add("active"); }
 function closeModal(id) { document.getElementById(id).classList.remove("active"); }
 
@@ -1430,23 +1636,24 @@ function enterPlayerMode() {
   document.getElementById("landing-screen").style.display = "none";
   document.getElementById("player-screen").style.display = "flex";
 
-  localStorage.setItem("camp95_pid", myPlayerId);
-  localStorage.setItem("camp95_pcolor", myColor);
+  localStorage.setItem("camp95_v3_pid", myPlayerId);
+  if (!myColor) {
+    // 依玩家 ID 雜湊分配不重複的五彩繽紛游標色
+    let hash = 0;
+    for (let i = 0; i < myPlayerId.length; i++) hash = myPlayerId.charCodeAt(i) + ((hash << 5) - hash);
+    myColor = CURSOR_PALETTE[Math.abs(hash) % CURSOR_PALETTE.length];
+    localStorage.setItem("camp95_v3_pcolor", myColor);
+  }
 
-  // 註冊在線與離線自動清除游標
   const presRef = db.ref(`${ROOM}/online/${myPlayerId}`);
   presRef.set(true);
   presRef.onDisconnect().remove();
   db.ref(`${ROOM}/cursors/${myPlayerId}`).onDisconnect().remove();
 
-  // 檢查是否已登記過禮物
   db.ref(`${ROOM}/gifts/${myPlayerId}`).once("value", (snap) => {
-    if (snap.exists() && myPlayerName) {
-      showPlayerController();
-    }
+    if (snap.exists() && myPlayerName) showPlayerController();
   });
 
-  // 監聽禮物清單與目前輪到誰
   db.ref(`${ROOM}/gifts`).on("value", (snap) => {
     allGifts = snap.val() || {};
     checkMyTurnModal();
@@ -1454,20 +1661,15 @@ function enterPlayerMode() {
   db.ref(`${ROOM}/gameState`).on("value", (snap) => {
     gameState = snap.val() || gameState;
     const banner = document.getElementById("player-turn-banner");
-    if (gameState.phase === "lobby") {
-      banner.textContent = "⏳ 已完成報到！等待主持人開始遊戲...";
-    } else if (gameState.currentTurnPlayerId === myPlayerId) {
-      banner.textContent = "🎯 現在輪到你選禮物了！";
-    } else if (gameState.currentTurnPlayerName) {
-      banner.textContent = `👀 目前輪到：${gameState.currentTurnPlayerName} 選禮 / 演戲中`;
-    }
+    if (gameState.phase === "lobby") banner.textContent = "⏳ 已報到！等待主持人開始...";
+    else if (gameState.currentTurnPlayerId === myPlayerId) banner.textContent = "🎯 現在輪到你選禮物了！";
+    else if (gameState.currentTurnPlayerName) banner.textContent = `👀 目前輪到：${gameState.currentTurnPlayerName}`;
     checkMyTurnModal();
   });
 
   setupTouchpad();
 }
 
-// 圖片壓縮成輕量 Base64（直接存進 Firebase RTDB，免設 Storage）
 function previewRegPhoto(input) {
   const file = input.files[0];
   if (!file) return;
@@ -1476,17 +1678,15 @@ function previewRegPhoto(input) {
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement("canvas");
-      const maxDim = 340;
+      const maxDim = 320;
       let w = img.width, h = img.height;
       if (w > h && w > maxDim) { h = (h * maxDim) / w; w = maxDim; }
       else if (h > maxDim) { w = (w * maxDim) / h; h = maxDim; }
-      canvas.width = w;
-      canvas.height = h;
+      canvas.width = w; canvas.height = h;
       canvas.getContext("2d").drawImage(img, 0, 0, w, h);
       compressedPhotoData = canvas.toDataURL("image/jpeg", 0.65);
       const prev = document.getElementById("reg-photo-preview");
-      prev.src = compressedPhotoData;
-      prev.style.display = "block";
+      prev.src = compressedPhotoData; prev.style.display = "block";
     };
     img.src = e.target.result;
   };
@@ -1497,31 +1697,31 @@ function submitGiftRegistration() {
   const name = document.getElementById("reg-name").value.trim();
   const hint = document.getElementById("reg-hint").value.trim();
   const secret = document.getElementById("reg-secret").value.trim();
-  if (!name || !hint) {
-    alert("請填寫「你的名字」和「神秘簡短介紹」喔！");
+  if (!name || !hint || !secret) {
+    alert("請填寫「名字」、「神秘介紹」與「實際禮物內容」喔！");
     return;
   }
   myPlayerName = name;
-  localStorage.setItem("camp95_pname", name);
+  localStorage.setItem("camp95_v3_pname", name);
+
+  // 依目前人數指派不重複色盤
+  const idx = Object.keys(allGifts).length;
+  myColor = CURSOR_PALETTE[idx % CURSOR_PALETTE.length];
+  localStorage.setItem("camp95_v3_pcolor", myColor);
 
   db.ref(`${ROOM}/gifts/${myPlayerId}`).set({
-    id: myPlayerId,
-    donorId: myPlayerId,
-    donorName: name,
+    id: myPlayerId, donorId: myPlayerId, donorName: name,
     photo: compressedPhotoData || DEFAULT_GIFT_IMG,
-    hint,
-    secret: secret || "未填寫",
-    status: "available",
-    hasPicked: false
-  }).then(() => {
-    showPlayerController();
-  });
+    hint, secret, status: "available", hasPicked: false, revealed: false,
+    scores: { b: 0, ta: 0, knife: 0, wtf: 0 }
+  }).then(() => showPlayerController());
 }
 
 function showPlayerController() {
   document.getElementById("player-register-box").style.display = "none";
   document.getElementById("player-controller-box").style.display = "flex";
   document.getElementById("player-welcome-name").textContent = `📱 ${myPlayerName} 連線中`;
+  document.getElementById("touchpad-dot").style.background = myColor;
 }
 
 function reopenRegister() {
@@ -1537,9 +1737,7 @@ function checkMyTurnModal() {
     modal.classList.remove("active");
     return;
   }
-
   const avail = Object.values(allGifts).filter(g => g.status === "available");
-  // 盡量過濾掉自己的禮物，除非只剩自己的最後一個
   const choices = avail.filter(g => g.donorId !== myPlayerId);
   const finalChoices = choices.length > 0 ? choices : avail;
 
@@ -1554,10 +1752,7 @@ function checkMyTurnModal() {
         modal.classList.remove("active");
       }
     };
-    item.innerHTML = `
-      <img src="${g.photo || DEFAULT_GIFT_IMG}" />
-      <div style="font-weight:900; font-size:14px; margin-top:6px;">${g.hint}</div>
-    `;
+    item.innerHTML = `<img src="${g.photo || DEFAULT_GIFT_IMG}" /><div style="font-weight:900; font-size:14px; margin-top:6px;">${g.hint}</div>`;
     listEl.appendChild(item);
   });
   modal.classList.add("active");
@@ -1565,10 +1760,7 @@ function checkMyTurnModal() {
 
 function sendReaction(type, label) {
   db.ref(`${ROOM}/reactions`).push({
-    sender: myPlayerName || "小隊員",
-    type,
-    label,
-    ts: Date.now()
+    senderId: myPlayerId, sender: myPlayerName || "小隊員", type, label, ts: Date.now()
   });
 }
 
@@ -1580,13 +1772,12 @@ function sendCustomDanmaku() {
   inp.value = "";
 }
 
-// 觸控板即時同步游標（每 70ms 節流更新，13 人同時滑不卡頓）
 function setupTouchpad() {
   const pad = document.getElementById("touchpad");
   const dot = document.getElementById("touchpad-dot");
   let lastSent = 0;
 
-  const handleMove = (clientX, clientY) => {
+  const sendPos = (clientX, clientY, pressing, force = false) => {
     const rect = pad.getBoundingClientRect();
     const xPct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
     const yPct = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
@@ -1594,36 +1785,27 @@ function setupTouchpad() {
     dot.style.top = yPct + "%";
 
     const now = Date.now();
-    if (now - lastSent > 70) {
+    if (force || now - lastSent > 65) {
       lastSent = now;
       db.ref(`${ROOM}/cursors/${myPlayerId}`).set({
-        x: Math.round(xPct * 0.92 + 3),
-        y: Math.round(yPct * 0.88 + 5),
+        x: Math.round(xPct * 0.94 + 2),
+        y: Math.round(yPct * 0.90 + 4),
         name: myPlayerName || "小隊員",
         color: myColor,
+        pressing,
         ts: now
       });
     }
   };
 
-  pad.addEventListener("touchmove", (e) => {
-    e.preventDefault();
-    if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: false });
+  pad.addEventListener("touchstart", (e) => { e.preventDefault(); if (e.touches[0]) sendPos(e.touches[0].clientX, e.touches[0].clientY, true, true); }, { passive: false });
+  pad.addEventListener("touchmove", (e) => { e.preventDefault(); if (e.touches[0]) sendPos(e.touches[0].clientX, e.touches[0].clientY, true, false); }, { passive: false });
+  pad.addEventListener("touchend", () => { db.ref(`${ROOM}/cursors/${myPlayerId}/pressing`).set(false); });
 
-  pad.addEventListener("mousemove", (e) => {
-    if (e.buttons === 1) handleMove(e.clientX, e.clientY);
-  });
+  pad.addEventListener("mousedown", (e) => sendPos(e.clientX, e.clientY, true, true));
+  pad.addEventListener("mousemove", (e) => { if (e.buttons === 1) sendPos(e.clientX, e.clientY, true, false); });
+  window.addEventListener("mouseup", () => { if (!isHost) db.ref(`${ROOM}/cursors/${myPlayerId}/pressing`).set(false); });
 }
-
-// 主持人鍵盤快捷鍵
-window.addEventListener("keydown", (e) => {
-  if (!isHost || document.activeElement.tagName === "INPUT") return;
-  if (e.code === "Space") { e.preventDefault(); pickNextTurn(); }
-  if (e.key === "e" || e.key === "E") triggerChaosEvent();
-  if (e.key === "n" || e.key === "N") nextSceneManual();
-  if (e.key === "Escape") { closeModal("chaos-modal"); closeModal("qr-modal"); }
-});
 </script>
 </body>
 </html>
