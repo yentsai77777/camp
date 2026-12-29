@@ -103,6 +103,101 @@
     background-size: 20px 20px;
   }
 
+  /* ===== 突發事件故障干擾特效 (GLITCH OVERLAY) ===== */
+  body.glitch-shaking #host-screen {
+    animation: violentShake 0.08s infinite;
+    filter: contrast(1.45) saturate(1.9);
+  }
+  @keyframes violentShake {
+    0% { transform: translate(-8px, 4px) skewX(-3deg); }
+    25% { transform: translate(9px, -5px) skewX(4deg); }
+    50% { transform: translate(-6px, -6px) skewX(-2deg); }
+    75% { transform: translate(7px, 5px) skewX(3deg); }
+    100% { transform: translate(-5px, 2px) skewX(0deg); }
+  }
+
+  #glitch-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 225;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: rgba(8, 0, 14, 0.86);
+    pointer-events: all;
+  }
+  #glitch-overlay.active {
+    display: flex;
+    animation: glitchFlashBg 0.14s infinite;
+  }
+  @keyframes glitchFlashBg {
+    0%, 100% { background: rgba(12, 0, 18, 0.85); }
+    35% { background: rgba(255, 0, 85, 0.42); }
+    70% { background: rgba(0, 240, 255, 0.32); }
+  }
+  .glitch-bars {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 6px,
+      rgba(255, 0, 127, 0.28) 6px,
+      rgba(255, 0, 127, 0.28) 10px,
+      transparent 10px,
+      transparent 22px,
+      rgba(0, 240, 255, 0.3) 22px,
+      rgba(0, 240, 255, 0.3) 25px
+    );
+    animation: barJump 0.12s steps(2) infinite;
+  }
+  @keyframes barJump {
+    0% { transform: translateY(0) translateX(-14px); }
+    50% { transform: translateY(-18px) translateX(18px); }
+    100% { transform: translateY(10px) translateX(-8px); }
+  }
+  .glitch-slice {
+    position: absolute;
+    left: -10%;
+    width: 120%;
+    height: 26px;
+    background: var(--dada-green);
+    mix-blend-mode: difference;
+    animation: sliceShift 0.15s steps(3) infinite;
+  }
+  @keyframes sliceShift {
+    0% { transform: translateX(-40px); opacity: 0.8; }
+    50% { transform: translateX(65px); opacity: 0.3; }
+    100% { transform: translateX(-20px); opacity: 0.9; }
+  }
+  .glitch-warning-text {
+    position: relative;
+    z-index: 5;
+    font-size: clamp(38px, 6vw, 84px);
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-shadow: -8px 0 var(--dada-pink), 8px 0 var(--dada-cyan), 0 0 28px var(--dada-pink);
+    animation: textGlitchJitter 0.09s infinite;
+  }
+  @keyframes textGlitchJitter {
+    0% { transform: translate(-4px, 2px) skewX(-8deg); }
+    50% { transform: translate(6px, -3px) skewX(10deg); }
+    100% { transform: translate(-2px, -2px) skewX(-4deg); }
+  }
+
+  /* 事件視窗彈出衝擊動畫 */
+  @keyframes chaosPopIn {
+    0% { transform: scale(1.22) skewX(-5deg); opacity: 0; filter: hue-rotate(90deg); }
+    50% { transform: scale(0.96) skewX(2deg); opacity: 1; }
+    100% { transform: scale(1) skewX(0deg); opacity: 1; filter: none; }
+  }
+  #chaos-modal.active .win95-window {
+    animation: chaosPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
   /* ===== 開場儀式感過場（標題動畫 ＋ 極簡大字規則滑入） ===== */
   #intro-overlay {
     position: fixed;
@@ -117,57 +212,16 @@
     transition: opacity 0.6s ease;
   }
   #intro-overlay.fade-out { opacity: 0; pointer-events: none; }
-  #intro-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-  }
+  #intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
   .intro-scanlines {
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      to bottom,
-      rgba(255,255,255,0.03) 0px,
-      rgba(255,255,255,0.03) 2px,
-      transparent 2px,
-      transparent 5px
-    );
-    pointer-events: none;
-    z-index: 2;
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 5px);
+    pointer-events: none; z-index: 2;
   }
-  #intro-stage {
-    position: relative;
-    z-index: 5;
-    width: 100%;
-    max-width: 1100px;
-    padding: 40px 48px;
-    text-align: center;
-  }
-  .intro-boot-box {
-    max-width: 620px;
-    margin: 0 auto;
-    text-align: left;
-    font-size: 20px;
-    font-weight: 900;
-    color: var(--dada-green);
-    letter-spacing: 2px;
-  }
-  .intro-boot-bar {
-    width: 100%;
-    height: 18px;
-    border: 3px solid var(--dada-green);
-    margin-top: 18px;
-    padding: 2px;
-  }
-  .intro-boot-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--dada-green);
-    animation: bootFill 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
+  #intro-stage { position: relative; z-index: 5; width: 100%; max-width: 1100px; padding: 40px 48px; text-align: center; }
+  .intro-boot-box { max-width: 620px; margin: 0 auto; text-align: left; font-size: 20px; font-weight: 900; color: var(--dada-green); letter-spacing: 2px; }
+  .intro-boot-bar { width: 100%; height: 18px; border: 3px solid var(--dada-green); margin-top: 18px; padding: 2px; }
+  .intro-boot-fill { height: 100%; width: 0%; background: var(--dada-green); animation: bootFill 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   @keyframes bootFill { to { width: 100%; } }
 
   .intro-glitch-title {
@@ -190,99 +244,32 @@
     96% { text-shadow: -8px 2px var(--dada-green), 8px -2px var(--dada-cyan), 8px 8px 0 #000; transform: skewX(3deg); }
   }
   .intro-sub-pill {
-    display: inline-block;
-    margin-bottom: 22px;
-    padding: 6px 20px;
-    font-size: 18px;
-    font-weight: 900;
-    letter-spacing: 0.25em;
-    background: var(--dada-yellow);
-    color: #000;
-    border: 4px solid #000;
-    box-shadow: 6px 6px 0 var(--dada-pink);
-    animation: fadeUpIn 0.55s ease forwards;
+    display: inline-block; margin-bottom: 22px; padding: 6px 20px; font-size: 18px; font-weight: 900;
+    letter-spacing: 0.25em; background: var(--dada-yellow); color: #000; border: 4px solid #000;
+    box-shadow: 6px 6px 0 var(--dada-pink); animation: fadeUpIn 0.55s ease forwards;
   }
-  @keyframes fadeUpIn {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes fadeUpIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* 極簡大字規則滑入卡片 */
   .intro-rule-slide {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
     animation: slideRuleIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
-  @keyframes slideRuleIn {
-    0% { opacity: 0; transform: translateX(140px); }
-    100% { opacity: 1; transform: translateX(0); }
-  }
-  .intro-rule-num {
-    font-size: clamp(22px, 2.4vw, 32px);
-    font-weight: 900;
-    letter-spacing: 0.35em;
-    padding: 4px 18px;
-    border: 3px solid #fff;
-    color: #000;
-  }
-  .intro-rule-big {
-    font-size: clamp(50px, 7.6vw, 112px);
-    font-weight: 900;
-    line-height: 1.08;
-    letter-spacing: 0.04em;
-    text-shadow: 6px 6px 0 #000;
-  }
-  .intro-rule-sub {
-    font-size: clamp(20px, 2.6vw, 34px);
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: rgba(255,255,255,0.88);
-  }
+  @keyframes slideRuleIn { 0% { opacity: 0; transform: translateX(140px); } 100% { opacity: 1; transform: translateX(0); } }
+  .intro-rule-num { font-size: clamp(22px, 2.4vw, 32px); font-weight: 900; letter-spacing: 0.35em; padding: 4px 18px; border: 3px solid #fff; color: #000; }
+  .intro-rule-big { font-size: clamp(50px, 7.6vw, 112px); font-weight: 900; line-height: 1.08; letter-spacing: 0.04em; text-shadow: 6px 6px 0 #000; }
+  .intro-rule-sub { font-size: clamp(20px, 2.6vw, 34px); font-weight: 800; letter-spacing: 0.08em; color: rgba(255,255,255,0.88); }
   .intro-go-word {
-    font-size: clamp(68px, 11vw, 156px);
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    color: var(--dada-yellow);
-    text-shadow: -6px 0 var(--dada-pink), 6px 0 var(--dada-cyan);
+    font-size: clamp(68px, 11vw, 156px); font-weight: 900; letter-spacing: 0.08em;
+    color: var(--dada-yellow); text-shadow: -6px 0 var(--dada-pink), 6px 0 var(--dada-cyan);
     animation: titleSlam 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
-  .intro-progress-dots {
-    position: fixed;
-    bottom: 34px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 8;
-    display: flex;
-    gap: 10px;
-  }
-  .intro-dot {
-    width: 30px;
-    height: 6px;
-    background: rgba(255,255,255,0.22);
-    transition: background 0.25s, transform 0.25s;
-  }
+  .intro-progress-dots { position: fixed; bottom: 34px; left: 50%; transform: translateX(-50%); z-index: 8; display: flex; gap: 10px; }
+  .intro-dot { width: 30px; height: 6px; background: rgba(255,255,255,0.22); transition: background 0.25s, transform 0.25s; }
   .intro-dot.active { background: var(--dada-yellow); transform: scaleY(1.4); }
-  .intro-controls {
-    position: fixed;
-    bottom: 24px;
-    right: 28px;
-    z-index: 9;
-    display: flex;
-    gap: 10px;
-  }
+  .intro-controls { position: fixed; bottom: 24px; right: 28px; z-index: 9; display: flex; gap: 10px; }
   .intro-ctrl-btn {
-    background: rgba(255,255,255,0.1);
-    color: #fff;
-    border: 2px solid rgba(255,255,255,0.5);
-    padding: 7px 16px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 900;
-    cursor: pointer;
-    letter-spacing: 1px;
+    background: rgba(255,255,255,0.1); color: #fff; border: 2px solid rgba(255,255,255,0.5);
+    padding: 7px 16px; font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer; letter-spacing: 1px;
   }
   .intro-ctrl-btn:hover { background: var(--dada-yellow); color: #000; border-color: var(--dada-yellow); }
 
@@ -343,6 +330,28 @@
     z-index: 18;
   }
 
+  /* 修正後的待選提示位置（固定於上方，完全不遮擋下方 X 光機與場景） */
+  #stage-idle-hint {
+    position: relative;
+    z-index: 10;
+    margin: 12px auto auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  #idle-sub-text {
+    display: inline-block;
+    padding: 5px 16px;
+    font-size: 15px;
+    font-weight: 900;
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 4px 4px 0 #000;
+  }
+
   /* ===== 場景 1：X 光機 ===== */
   .stage-viewport.scene-1 { background: radial-gradient(circle at 50% 35%, #113946 0%, #071318 85%); }
   .xray-belt {
@@ -382,136 +391,54 @@
     background: linear-gradient(180deg, #12040a 0%, #240814 55%, #162400 100%);
   }
   .theater-wrap {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    padding-top: 24px;
-    gap: 16px;
-    pointer-events: none;
-    z-index: 2;
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    justify-content: flex-end; align-items: center; padding-bottom: 138px; gap: 14px;
+    pointer-events: none; z-index: 2;
   }
   .seat-row { display: flex; justify-content: center; gap: 12px; position: relative; }
   .seat-unit {
-    width: 56px;
-    height: 44px;
+    width: 56px; height: 44px;
     background: linear-gradient(180deg, #7a0c1e 0%, #4a0611 100%);
-    border: 3px solid #1a0206;
-    border-radius: 10px 10px 4px 4px;
-    box-shadow: 0 5px 0 #000;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    border: 3px solid #1a0206; border-radius: 10px 10px 4px 4px;
+    box-shadow: 0 5px 0 #000; position: relative;
+    display: flex; align-items: center; justify-content: center;
   }
-  .seat-kid {
-    font-size: 30px;
-    position: relative;
-    top: -10px;
-    animation: kidHeave 0.55s ease-in-out infinite alternate;
-  }
-  @keyframes kidHeave {
-    0% { transform: translateY(0) rotate(-6deg) scale(1); }
-    100% { transform: translateY(4px) rotate(6deg) scale(1.08); }
-  }
+  .seat-kid { font-size: 30px; position: relative; top: -10px; animation: kidHeave 0.55s ease-in-out infinite alternate; }
+  @keyframes kidHeave { 0% { transform: translateY(0) rotate(-6deg) scale(1); } 100% { transform: translateY(4px) rotate(6deg) scale(1.08); } }
   .kid-puke-arc {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 14px;
-    height: 36px;
-    background: linear-gradient(180deg, #39ff14, #a8ff00, transparent);
-    border-radius: 99px;
-    filter: drop-shadow(0 0 8px #39ff14);
-    animation: pukePulse 0.55s ease-in-out infinite alternate;
+    position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 14px; height: 36px;
+    background: linear-gradient(180deg, #39ff14, #a8ff00, transparent); border-radius: 99px;
+    filter: drop-shadow(0 0 8px #39ff14); animation: pukePulse 0.55s ease-in-out infinite alternate;
   }
-  @keyframes pukePulse {
-    0% { height: 14px; opacity: 0.65; }
-    100% { height: 42px; opacity: 1; }
-  }
+  @keyframes pukePulse { 0% { height: 14px; opacity: 0.65; } 100% { height: 42px; opacity: 1; } }
   .stage-edge-fg {
-    position: absolute;
-    bottom: 86px;
-    left: 0;
-    right: 0;
-    height: 36px;
+    position: absolute; bottom: 86px; left: 0; right: 0; height: 36px;
     background: repeating-linear-gradient(90deg, #3d2614 0, #3d2614 40px, #2b1a0d 40px, #2b1a0d 80px);
-    border-top: 5px solid #ffd54f;
-    box-shadow: 0 -8px 25px rgba(0,0,0,0.85);
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 900;
-    color: #ffd54f;
-    letter-spacing: 3px;
+    border-top: 5px solid #ffd54f; box-shadow: 0 -8px 25px rgba(0,0,0,0.85);
+    z-index: 3; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; color: #ffd54f; letter-spacing: 3px;
   }
 
   /* ===== 場景 4：二活倉庫（很多紙箱） ===== */
-  .stage-viewport.scene-4 {
-    background: radial-gradient(circle at 50% 18%, #47331e 0%, #1c1209 80%);
-  }
+  .stage-viewport.scene-4 { background: radial-gradient(circle at 50% 18%, #47331e 0%, #1c1209 80%); }
   .warehouse-lamp {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 420px;
-    height: 100%;
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 420px; height: 100%;
     background: linear-gradient(180deg, rgba(255, 224, 130, 0.25) 0%, transparent 72%);
-    clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%);
-    pointer-events: none;
-    z-index: 2;
+    clip-path: polygon(44% 0%, 56% 0%, 100% 100%, 0% 100%); pointer-events: none; z-index: 2;
   }
-  .warehouse-floor {
-    position: absolute;
-    bottom: 86px;
-    left: 0;
-    right: 0;
-    height: 60px;
-    background: #2b2118;
-    border-top: 3px solid #000;
-    z-index: 1;
-  }
+  .warehouse-floor { position: absolute; bottom: 86px; left: 0; right: 0; height: 60px; background: #2b2118; border-top: 3px solid #000; z-index: 1; }
   .wh-box {
-    position: absolute;
-    background: #c68b59;
-    border: 3px solid #2b180a;
+    position: absolute; background: #c68b59; border: 3px solid #2b180a;
     box-shadow: inset 0 8px 0 rgba(255,255,255,0.18), 5px 5px 0 rgba(0,0,0,0.65);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    color: #4a2a12;
-    font-size: 12px;
-    z-index: 2;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; color: #4a2a12; font-size: 12px; z-index: 2;
   }
   .wh-box::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 22px;
-    height: 14px;
-    background: rgba(235, 210, 165, 0.65);
-    border-bottom: 2px solid #8a5e3b;
+    content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 22px; height: 14px; background: rgba(235, 210, 165, 0.65); border-bottom: 2px solid #8a5e3b;
   }
 
   /* ===== 四種場景開箱過場動畫 ===== */
-  #unbox-anim-stage {
-    position: absolute;
-    inset: 0;
-    z-index: 14;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-  }
+  #unbox-anim-stage { position: absolute; inset: 0; z-index: 14; display: none; align-items: center; justify-content: center; pointer-events: none; }
 
   .anim-xray-box {
     position: absolute; bottom: 120px; left: -180px; width: 150px; height: 150px;
@@ -602,100 +529,54 @@
   /* 大廳模式 */
   #lobby-overlay { position: absolute; inset: 0; z-index: 25; background: #008080; display: flex; padding: 16px; gap: 16px; }
 
-  /* ===== 最終結算投票（規則說明 ＋ 緩慢漂浮競技場） ===== */
+  /* ===== 最終結算投票 ===== */
   #final-vote-overlay {
     position: absolute; inset: 0; z-index: 30; background: #090514; color: #fff;
     display: none; flex-direction: column; padding: 12px; gap: 10px;
   }
   #final-vote-arena {
-    position: relative;
-    flex: 1;
-    overflow: hidden;
+    position: relative; flex: 1; overflow: hidden;
     border: 3px solid rgba(255,255,255,0.2);
     background: radial-gradient(circle at 50% 50%, #1c1033 0%, #07040e 90%);
   }
   .floating-gift-card {
-    position: absolute;
-    width: 146px;
-    background: #fff;
-    color: #000;
-    border: 3px solid #000;
-    box-shadow: 5px 5px 0 #000;
-    padding: 6px;
-    text-align: center;
-    pointer-events: none;
-    transition: background-color 0.12s, transform 0.12s;
+    position: absolute; width: 146px; background: #fff; color: #000;
+    border: 3px solid #000; box-shadow: 5px 5px 0 #000; padding: 6px;
+    text-align: center; pointer-events: none; transition: background-color 0.12s, transform 0.12s;
   }
-  .floating-gift-card.hit-flash {
-    background: var(--dada-yellow);
-    transform: scale(1.12);
-    box-shadow: 0 0 24px var(--dada-yellow);
-  }
+  .floating-gift-card.hit-flash { background: var(--dada-yellow); transform: scale(1.12); box-shadow: 0 0 24px var(--dada-yellow); }
   .floating-gift-card img { width: 100%; height: 78px; object-fit: cover; border: 2px solid #000; display: block; }
 
   /* 聚光燈揭曉與總排名遮罩 */
   #spotlight-overlay {
-    position: fixed; inset: 0; z-index: 190;
-    background: #030308;
+    position: fixed; inset: 0; z-index: 190; background: #030308;
     display: none; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; text-align: center; color: #fff;
-    overflow-y: auto;
+    padding: 24px; text-align: center; color: #fff; overflow-y: auto;
   }
   .drop-spotlight {
-    position: fixed;
-    top: -30px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 680px;
-    height: 115vh;
+    position: fixed; top: -30px; left: 50%; transform: translateX(-50%);
+    width: 680px; height: 115vh;
     background: linear-gradient(180deg, rgba(255, 240, 120, 0.42) 0%, rgba(255, 240, 120, 0.08) 65%, transparent 100%);
     clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
-    pointer-events: none;
-    z-index: 1;
-    animation: dropBeam 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: none; z-index: 1; animation: dropBeam 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  @keyframes dropBeam {
-    0% { opacity: 0; transform: translateX(-50%) scaleX(0.15); }
-    100% { opacity: 1; transform: translateX(-50%) scaleX(1); }
-  }
+  @keyframes dropBeam { 0% { opacity: 0; transform: translateX(-50%) scaleX(0.15); } 100% { opacity: 1; transform: translateX(-50%) scaleX(1); } }
 
   .rank-table {
-    width: 100%;
-    max-width: 820px;
-    border-collapse: collapse;
-    background: #141024;
-    border: 3px solid var(--dada-yellow);
-    font-size: 15px;
-    margin: 14px auto;
+    width: 100%; max-width: 820px; border-collapse: collapse; background: #141024;
+    border: 3px solid var(--dada-yellow); font-size: 15px; margin: 14px auto;
   }
-  .rank-table th, .rank-table td {
-    border: 1px solid rgba(255,255,255,0.22);
-    padding: 8px 10px;
-    text-align: center;
-  }
+  .rank-table th, .rank-table td { border: 1px solid rgba(255,255,255,0.22); padding: 8px 10px; text-align: center; }
   .rank-table th { background: var(--dada-yellow); color: #000; font-weight: 900; }
 
-  /* 4 種評價計分板 */
   .react-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .react-stat-card { border: 3px solid #000; box-shadow: 3px 3px 0 #000; padding: 6px 4px; text-align: center; background: #fff; }
   .react-stat-num { font-size: 22px; font-weight: 900; line-height: 1.1; }
   .react-stat-lbl { font-size: 11px; font-weight: 900; }
 
-  /* 營隊工人荒謬提問樣式 */
-  .chat-staff-msg {
-    background: #fff3cd;
-    border-left: 4px solid #ff5e00;
-    padding: 4px 6px;
-    margin: 4px 0;
-    font-weight: 900;
-    color: #5c2200;
-  }
-  .chat-user-msg {
-    padding: 3px 2px;
-    border-bottom: 1px dashed #ddd;
-  }
+  .chat-staff-msg { background: #fff3cd; border-left: 4px solid #ff5e00; padding: 4px 6px; margin: 4px 0; font-weight: 900; color: #5c2200; }
+  .chat-user-msg { padding: 3px 2px; border-bottom: 1px dashed #ddd; }
 
-  /* 多人即時游標層 */
   #cursor-layer { position: fixed; inset: 0; pointer-events: none; z-index: 210; overflow: hidden; }
   .live-cursor { position: absolute; transition: left 0.06s linear, top 0.06s linear; pointer-events: none; display: flex; align-items: flex-start; gap: 2px; }
   .cursor-name { font-size: 12px; font-weight: 900; padding: 2px 6px; border: 2px solid #000; color: #000; white-space: nowrap; box-shadow: 2px 2px 0 #000; margin-top: 14px; }
@@ -792,6 +673,18 @@
   </div>
 </div>
 
+<!-- 突發事件故障干擾遮罩 -->
+<div id="glitch-overlay">
+  <div class="glitch-bars"></div>
+  <div class="glitch-slice" style="top:18%;"></div>
+  <div class="glitch-slice" style="top:54%; height:42px; background:#ff007f;"></div>
+  <div class="glitch-slice" style="top:78%; height:18px; background:#00f0ff;"></div>
+  <div class="glitch-warning-text">
+    ⚠️ WARNING ⚠️<br/>
+    <span style="font-size:0.46em; letter-spacing:0.25em; color:var(--dada-yellow);">SYSTEM_OVERRIDE // 突發狀況發生！</span>
+  </div>
+</div>
+
 <!-- 2. 投影端 (HOST) -->
 <div id="host-screen">
   <!-- 大廳報到 -->
@@ -823,7 +716,7 @@
     </div>
   </div>
 
-  <!-- 最終結算投票覆蓋層（先規則 → 按鈕啟動 30 秒緩慢飄浮投票） -->
+  <!-- 最終結算投票覆蓋層 -->
   <div id="final-vote-overlay">
     <div style="display:flex; justify-content:space-between; align-items:center; background:#1c1033; border:3px solid var(--dada-yellow); padding:10px 18px;">
       <div>
@@ -883,14 +776,12 @@
         <canvas id="fx-canvas"></canvas>
         <div id="unbox-anim-stage"></div>
 
-        <!-- 等待選禮提示 -->
-        <div id="stage-idle-hint" style="position:relative; z-index:10; margin:auto; text-align:center;">
+        <!-- 等待選禮提示（固定於上方，不遮擋 X 光機） -->
+        <div id="stage-idle-hint">
           <div class="dada-tag yellow" style="font-size:25px; padding:10px 24px;" id="idle-main-text">
             按右上角「🎯 抽出挑選者」開始！
           </div>
-          <div style="margin-top:12px; font-size:15px; font-weight:900; text-shadow:2px 2px 0 #000;" id="idle-sub-text">
-            請在手機畫面挑選一件行李
-          </div>
+          <div id="idle-sub-text">請在手機畫面挑選一件行李</div>
         </div>
 
         <!-- 開箱與小隊員人設演戲卡片 -->
@@ -1050,7 +941,7 @@
 
 <!-- 隨機突發事件彈窗 -->
 <div class="modal-backdrop" id="chaos-modal">
-  <div class="win95-window" style="width:100%; max-width:660px;">
+  <div class="win95-window" style="width:100%; max-width:680px;">
     <div class="win95-titlebar toxic">
       <span>⚠️ SYSTEM_ALERT // 突發事件！</span>
       <button class="win95-btn" style="padding:2px 8px;" onclick="closeChaosModal()">×</button>
@@ -1058,7 +949,7 @@
     <div style="padding:26px; text-align:center;">
       <div id="chaos-icon" style="font-size:64px;">⚡</div>
       <div id="chaos-title" class="dada-tag yellow" style="font-size:28px; margin:10px 0;"></div>
-      <p id="chaos-desc" style="font-size:21px; font-weight:900; line-height:1.5; margin:16px 0;"></p>
+      <p id="chaos-desc" style="font-size:21px; font-weight:900; line-height:1.55; margin:16px 0;"></p>
       <div id="chaos-timer-box" style="display:none; margin:14px 0;">
         <div id="chaos-timer-num" style="font-size:58px; font-weight:900; color:var(--dada-pink); text-shadow:3px 3px 0 #000;">30</div>
         <button class="win95-btn yellow" style="font-size:16px; padding:8px 20px; margin-top:6px;" onclick="startChaosCountdown()">⏱️ 開始倒數！</button>
@@ -1217,8 +1108,11 @@ let myPlayerName = localStorage.getItem("camp95_v4_pname") || "";
 let myColor = localStorage.getItem("camp95_v4_pcolor") || "";
 let compressedPhotoData = "";
 
-let eventSchedule = { blackoutTurn: 4, reporterTurn: 9, lecturerTurn: 12 };
-let triggeredEvents = { blackout: false, reporter: false, lecturer: false };
+// 7 大突發事件隨機排程（保證 7 個各觸發一次，記者必在嘔吐關）
+const ALL_SEVEN_EVENTS = ["blackout", "reporter", "lecturer", "volunteer", "floor_vomit", "photo_boss", "breakfast"];
+let eventScheduleMap = {};
+let triggeredEventSet = new Set();
+let pendingAfterChaos = null;
 let chaosCountdownInterval = null;
 let chaosCountdownSec = 0;
 
@@ -1246,7 +1140,7 @@ const INTRO_STEPS = [
   { kind: "rule", num: "01", accent: "#ffe600", big: "抽出行李", sub: "只看神秘線索，盲選上台", duration: 2500 },
   { kind: "rule", num: "02", accent: "#00f0ff", big: "即興演繹", sub: "依個性・年紀・怪奇興趣掏出它", duration: 2600 },
   { kind: "rule", num: "03", accent: "#ff007f", big: "全場評價", sub: "ㄅ級分／叫隊輔來／我的刀呢／送這什麼勾八", duration: 2800 },
-  { kind: "rule", num: "04", accent: "#39ff14", big: "突發事件", sub: "停電・記者・講師隨時突襲現場", duration: 2600 },
+  { kind: "rule", num: "04", accent: "#39ff14", big: "突發事件", sub: "七大營隊突發狀況隨時突襲現場", duration: 2600 },
   { kind: "rule", num: "05", accent: "#ff5e00", big: "終局 30 秒", sub: "游標追著禮物按評分，揭曉最神與最爛", duration: 2800 },
   { kind: "go", duration: 1500 }
 ];
@@ -1269,22 +1163,19 @@ function startIntroSequence() {
   ov.classList.remove("fade-out");
   ov.style.display = "flex";
 
-  // 渲染底部進度條
   const dots = document.getElementById("intro-dots");
   dots.innerHTML = INTRO_STEPS.map((_, i) => `<div class="intro-dot" id="intro-dot-${i}"></div>`).join("");
 
-  // 啟動開場特效 Canvas
   const canvas = document.getElementById("intro-canvas");
   const ctx = canvas.getContext("2d");
-  const resizeIntro = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
-  resizeIntro();
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
   introParticles = [];
 
   const drawIntroFx = () => {
     if (!introActive) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // 淡背景流動網格斜線
     ctx.strokeStyle = "rgba(255,255,255,0.035)";
     ctx.lineWidth = 1;
     const t = Date.now() * 0.04;
@@ -1295,7 +1186,6 @@ function startIntroSequence() {
       ctx.stroke();
     }
 
-    // 粒子爆發
     for (let i = introParticles.length - 1; i >= 0; i--) {
       const p = introParticles[i];
       p.x += p.vx;
@@ -1327,14 +1217,10 @@ function burstIntroParticles(color, count = 42) {
     const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
     const sp = 5 + Math.random() * 14;
     introParticles.push({
-      x: cx, y: cy,
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp,
-      size: 6 + Math.random() * 12,
-      rot: Math.random() * Math.PI,
+      x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      size: 6 + Math.random() * 12, rot: Math.random() * Math.PI,
       color: palette[Math.floor(Math.random() * palette.length)],
-      life: 1,
-      decay: 0.014 + Math.random() * 0.012
+      life: 1, decay: 0.014 + Math.random() * 0.012
     });
   }
 }
@@ -1344,10 +1230,7 @@ function renderIntroStep() {
   const step = INTRO_STEPS[introStepIdx];
   if (!step) { finishIntroSequence(); return; }
 
-  document.querySelectorAll(".intro-dot").forEach((d, i) => {
-    d.classList.toggle("active", i === introStepIdx);
-  });
-
+  document.querySelectorAll(".intro-dot").forEach((d, i) => d.classList.toggle("active", i === introStepIdx));
   const stage = document.getElementById("intro-stage");
   const giftCnt = Object.keys(allGifts).length || 13;
 
@@ -1406,6 +1289,33 @@ function finishIntroSequence() {
   }, 550);
 
   db.ref(`${ROOM}/gameState`).update({ phase: "playing", sceneIdx: 0, activeUnbox: null, currentTurnPlayerId: null, currentTurnPlayerName: "" });
+}
+
+// ==========================================
+// 🔊 故障干擾音效（Web Audio API 免外部檔）
+// ==========================================
+function playGlitchAlarmSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    // 雜訊電流爆裂 + 兩段警報音
+    for (let i = 0; i < 6; i++) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = i % 2 === 0 ? "sawtooth" : "square";
+      osc.frequency.setValueAtTime(120 + Math.random() * 680, now + i * 0.14);
+      osc.frequency.exponentialRampToValueAtTime(60 + Math.random() * 420, now + i * 0.14 + 0.12);
+      gain.gain.setValueAtTime(0.11, now + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.13);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.14);
+      osc.stop(now + i * 0.14 + 0.13);
+    }
+  } catch (e) {}
 }
 
 // ==========================================
@@ -1673,7 +1583,7 @@ function applyHostGameState(prevUnboxId) {
     }
   } else {
     unboxCard.classList.remove("active");
-    idleHint.style.display = "block";
+    idleHint.style.display = "flex";
     document.getElementById("unbox-anim-stage").style.display = "none";
   }
 }
@@ -1827,33 +1737,87 @@ function closeRevealAndAdvance() {
   const revealedCnt = Object.values(allGifts).filter(g => g.revealed).length;
   const totalCnt = Object.keys(allGifts).length;
 
-  // 3 大隨機事件觸發檢查
-  if (revealedCnt === eventSchedule.blackoutTurn && !triggeredEvents.blackout) {
-    triggeredEvents.blackout = true;
-    showSpecificChaosEvent("blackout");
-  } else if (revealedCnt === eventSchedule.reporterTurn && !triggeredEvents.reporter) {
-    triggeredEvents.reporter = true;
-    showSpecificChaosEvent("reporter");
-  } else if (revealedCnt === eventSchedule.lecturerTurn && !triggeredEvents.lecturer) {
-    triggeredEvents.lecturer = true;
-    showSpecificChaosEvent("lecturer");
+  // 計算此輪結束後是否需要換場或進最終結算
+  let nextAction = null;
+  if (revealedCnt === 3 && gameState.sceneIdx === 0) {
+    nextAction = () => triggerSceneTransition(1);
+  } else if (revealedCnt === 7 && gameState.sceneIdx === 1) {
+    nextAction = () => triggerSceneTransition(2);
+  } else if (revealedCnt === 11 && gameState.sceneIdx === 2) {
+    nextAction = () => triggerSceneTransition(3);
+  } else if (totalCnt > 0 && revealedCnt >= totalCnt) {
+    nextAction = () => setTimeout(() => openFinalVotingScreen(), 400);
   }
 
-  // 幕後場次切換：3 -> 4(累計7) -> 4(累計11) -> 2(累計13)
-  if (revealedCnt === 3 && gameState.sceneIdx === 0) {
-    triggerSceneTransition(1);
-  } else if (revealedCnt === 7 && gameState.sceneIdx === 1) {
-    triggerSceneTransition(2);
-  } else if (revealedCnt === 11 && gameState.sceneIdx === 2) {
-    triggerSceneTransition(3);
-  } else if (totalCnt > 0 && revealedCnt >= totalCnt) {
-    setTimeout(() => openFinalVotingScreen(), 500);
+  // 若此輪有排定 7 大隨機事件之一：先播故障特效並彈出事件，事件關閉後再接續換場
+  const scheduledEv = eventScheduleMap[revealedCnt];
+  if (scheduledEv && !triggeredEventSet.has(scheduledEv)) {
+    triggeredEventSet.add(scheduledEv);
+    pendingAfterChaos = nextAction;
+    triggerGlitchAndShowEvent(scheduledEv);
+    return;
   }
+
+  if (nextAction) nextAction();
 }
 
 // ==========================================
-// ⚡ 3 大專屬隨機事件
+// ⚡ 7 大隨機突發事件（故障特效 ＋ 彈窗）
 // ==========================================
+function buildEventSchedule(totalCount) {
+  const map = {};
+  const others = ["blackout", "lecturer", "volunteer", "floor_vomit", "photo_boss", "breakfast"];
+  for (let i = others.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [others[i], others[j]] = [others[j], others[i]];
+  }
+
+  if (totalCount >= 11) {
+    // 記者採訪保證在第 3 幕嘔吐關（第 8～11 輪）觸發
+    const vomitSlots = [8, 9, 10, 11].filter(n => n <= totalCount);
+    const reporterSlot = vomitSlots[Math.floor(Math.random() * vomitSlots.length)];
+    map[reporterSlot] = "reporter";
+
+    // 其餘 6 個事件隨機分配到 1..min(12, totalCount) 內不重複的輪次
+    const maxSlot = Math.min(12, totalCount);
+    const avail = [];
+    for (let s = 1; s <= maxSlot; s++) {
+      if (s !== reporterSlot) avail.push(s);
+    }
+    for (let i = avail.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [avail[i], avail[j]] = [avail[j], avail[i]];
+    }
+    others.forEach((ev, idx) => {
+      if (avail[idx] !== undefined) map[avail[idx]] = ev;
+    });
+  } else {
+    // 測試模式（少於 11 人時仍隨機分配）
+    const all7 = ["reporter", ...others];
+    const slots = [];
+    for (let s = 1; s <= totalCount; s++) slots.push(s);
+    for (let i = slots.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [slots[i], slots[j]] = [slots[j], slots[i]];
+    }
+    slots.forEach((s, idx) => { if (all7[idx]) map[s] = all7[idx]; });
+  }
+  return map;
+}
+
+function triggerGlitchAndShowEvent(type) {
+  playGlitchAlarmSound();
+  const glitchEl = document.getElementById("glitch-overlay");
+  document.body.classList.add("glitch-shaking");
+  glitchEl.classList.add("active");
+
+  setTimeout(() => {
+    document.body.classList.remove("glitch-shaking");
+    glitchEl.classList.remove("active");
+    showSpecificChaosEvent(type);
+  }, 1100);
+}
+
 function showSpecificChaosEvent(type) {
   const owners = Object.values(allGifts).filter(g => g.pickedByName).map(g => g.pickedByName);
   const chosenPlayer = owners.length > 0 ? owners[Math.floor(Math.random() * owners.length)] : "剛抽完禮物的同學";
@@ -1877,24 +1841,51 @@ function showSpecificChaosEvent(type) {
     chaosCountdownSec = 20;
     document.getElementById("chaos-timer-num").textContent = "20";
     timerBox.style.display = "block";
-  } else {
+  } else if (type === "lecturer") {
     document.getElementById("chaos-icon").textContent = "🧑‍🏫";
     document.getElementById("chaos-title").textContent = "突發事件：講師來了！";
     document.getElementById("chaos-desc").innerHTML =
       `<b>所有人立刻從門口站成一排迎接講師！</b><br/>最慢站入隊伍的人要被懲罰！`;
     timerBox.style.display = "none";
+  } else if (type === "volunteer") {
+    document.getElementById("chaos-icon").textContent = "🦺";
+    document.getElementById("chaos-title").textContent = "突發事件：二活志工巡邏！";
+    document.getElementById("chaos-desc").innerHTML =
+      `二活巡邏志工衝進來了！<br/><b>所有人立刻把手機放到房間中間的地板，再回到原位！</b><br/>最慢回到原位的人要被懲罰！`;
+    timerBox.style.display = "none";
+  } else if (type === "floor_vomit") {
+    document.getElementById("chaos-icon").textContent = "🤮";
+    document.getElementById("chaos-title").textContent = "突發事件：小隊員吐滿地板！";
+    document.getElementById("chaos-desc").innerHTML =
+      `整片地板都被吐滿了！<br/>倒數 <b>5 秒</b>，<b>所有人雙腳必須完全離開地板（腳不落地）！</b><br/>時間到腳還在地上的人就要懲罰！`;
+    chaosCountdownSec = 5;
+    document.getElementById("chaos-timer-num").textContent = "5";
+    timerBox.style.display = "block";
+  } else if (type === "photo_boss") {
+    document.getElementById("chaos-icon").textContent = "📸";
+    document.getElementById("chaos-title").textContent = "突發事件：攝影部長突襲側拍！";
+    document.getElementById("chaos-desc").innerHTML =
+      `<b>攝影部長立刻掏出手機拍！</b><br/>倒數 <b>10 秒內全員必須全部擠進畫面裡！</b><br/>沒擠進鏡頭或最慢就定位的人就要懲罰！`;
+    chaosCountdownSec = 10;
+    document.getElementById("chaos-timer-num").textContent = "10";
+    timerBox.style.display = "block";
+  } else if (type === "breakfast") {
+    document.getElementById("chaos-icon").textContent = "🥪";
+    document.getElementById("chaos-title").textContent = "總務部長起床拿早餐了！！";
+    document.getElementById("chaos-desc").innerHTML =
+      `<b>全員立刻一起大喊叫總務部長起床！</b><br/>兩位總務部長立刻衝去前面隨機拿一個禮物，<br/><b>比較慢的那個要接受懲罰！</b>`;
+    timerBox.style.display = "none";
   }
+
   document.getElementById("chaos-modal").classList.add("active");
 }
 
 function triggerRandomEventManual() {
-  const pool = [];
-  if (!triggeredEvents.blackout) pool.push("blackout");
-  if (!triggeredEvents.reporter) pool.push("reporter");
-  if (!triggeredEvents.lecturer) pool.push("lecturer");
-  const pick = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : ["blackout", "reporter", "lecturer"][Math.floor(Math.random() * 3)];
-  triggeredEvents[pick] = true;
-  showSpecificChaosEvent(pick);
+  const remaining = ALL_SEVEN_EVENTS.filter(ev => !triggeredEventSet.has(ev));
+  const pool = remaining.length > 0 ? remaining : ALL_SEVEN_EVENTS;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  triggeredEventSet.add(pick);
+  triggerGlitchAndShowEvent(pick);
 }
 
 function startChaosCountdown() {
@@ -1910,6 +1901,11 @@ function startChaosCountdown() {
 function closeChaosModal() {
   if (chaosCountdownInterval) clearInterval(chaosCountdownInterval);
   closeModal("chaos-modal");
+  if (pendingAfterChaos) {
+    const fn = pendingAfterChaos;
+    pendingAfterChaos = null;
+    fn();
+  }
 }
 
 // ==========================================
@@ -1953,7 +1949,6 @@ function begin30SecFloatingVote() {
     const x = Math.random() * Math.max(40, aw - 156);
     const y = Math.random() * Math.max(40, ah - 135);
     const angle = Math.random() * Math.PI * 2;
-    // 緩慢飄移速度（原本 1.6~3.7，調整為 0.35~0.75）
     const speed = 0.35 + Math.random() * 0.4;
     floatingItems.push({ id: g.id, el, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
   });
@@ -2148,14 +2143,9 @@ function renderGiftShelf() {
 function startGameFromLobby() {
   const cnt = Object.keys(allGifts).length;
   if (cnt === 0) { alert("還沒有人登記禮物喔！"); return; }
-  const bPool = [2, 4, 5, 6].filter(n => n < cnt);
-  const rPool = [8, 9, 10].filter(n => n < cnt);
-  eventSchedule = {
-    blackoutTurn: bPool.length ? bPool[Math.floor(Math.random() * bPool.length)] : 2,
-    reporterTurn: rPool.length ? rPool[Math.floor(Math.random() * rPool.length)] : Math.min(cnt - 1, 9),
-    lecturerTurn: cnt >= 12 ? 12 : Math.max(1, cnt - 1)
-  };
-  triggeredEvents = { blackout: false, reporter: false, lecturer: false };
+  eventScheduleMap = buildEventSchedule(cnt);
+  triggeredEventSet = new Set();
+  pendingAfterChaos = null;
   introRunningForSession = false;
   db.ref(`${ROOM}/gameState`).update({ phase: "intro", sceneIdx: 0, activeUnbox: null, currentTurnPlayerId: null, currentTurnPlayerName: "" });
 }
