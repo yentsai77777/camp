@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>CAMP_95_V4.EXE // 流唱營小隊員奇葩行李實錄</title>
+<title>CAMP_95.EXE // 流唱營小隊員奇葩行李實錄</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <style>
@@ -102,6 +102,189 @@
     background: #008080 radial-gradient(rgba(0,0,0,0.2) 2px, transparent 2px);
     background-size: 20px 20px;
   }
+
+  /* ===== 開場儀式感過場（標題動畫 ＋ 極簡大字規則滑入） ===== */
+  #intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 230;
+    background: #07070c;
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: opacity 0.6s ease;
+  }
+  #intro-overlay.fade-out { opacity: 0; pointer-events: none; }
+  #intro-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .intro-scanlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.03) 0px,
+      rgba(255,255,255,0.03) 2px,
+      transparent 2px,
+      transparent 5px
+    );
+    pointer-events: none;
+    z-index: 2;
+  }
+  #intro-stage {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 1100px;
+    padding: 40px 48px;
+    text-align: center;
+  }
+  .intro-boot-box {
+    max-width: 620px;
+    margin: 0 auto;
+    text-align: left;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--dada-green);
+    letter-spacing: 2px;
+  }
+  .intro-boot-bar {
+    width: 100%;
+    height: 18px;
+    border: 3px solid var(--dada-green);
+    margin-top: 18px;
+    padding: 2px;
+  }
+  .intro-boot-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--dada-green);
+    animation: bootFill 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes bootFill { to { width: 100%; } }
+
+  .intro-glitch-title {
+    font-size: clamp(44px, 6.8vw, 96px);
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: 0.04em;
+    color: #fff;
+    text-shadow: -5px 0 var(--dada-cyan), 5px 0 var(--dada-pink), 8px 8px 0 #000;
+    animation: titleSlam 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards, glitchFlicker 2.2s infinite alternate;
+  }
+  @keyframes titleSlam {
+    0% { opacity: 0; transform: scale(1.65) rotate(-3deg); }
+    65% { opacity: 1; transform: scale(0.96) rotate(1deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes glitchFlicker {
+    0%, 92%, 100% { text-shadow: -5px 0 var(--dada-cyan), 5px 0 var(--dada-pink), 8px 8px 0 #000; }
+    94% { text-shadow: 6px -2px var(--dada-yellow), -6px 2px var(--dada-pink), 8px 8px 0 #000; transform: skewX(-4deg); }
+    96% { text-shadow: -8px 2px var(--dada-green), 8px -2px var(--dada-cyan), 8px 8px 0 #000; transform: skewX(3deg); }
+  }
+  .intro-sub-pill {
+    display: inline-block;
+    margin-bottom: 22px;
+    padding: 6px 20px;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.25em;
+    background: var(--dada-yellow);
+    color: #000;
+    border: 4px solid #000;
+    box-shadow: 6px 6px 0 var(--dada-pink);
+    animation: fadeUpIn 0.55s ease forwards;
+  }
+  @keyframes fadeUpIn {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 極簡大字規則滑入卡片 */
+  .intro-rule-slide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    animation: slideRuleIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes slideRuleIn {
+    0% { opacity: 0; transform: translateX(140px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  .intro-rule-num {
+    font-size: clamp(22px, 2.4vw, 32px);
+    font-weight: 900;
+    letter-spacing: 0.35em;
+    padding: 4px 18px;
+    border: 3px solid #fff;
+    color: #000;
+  }
+  .intro-rule-big {
+    font-size: clamp(50px, 7.6vw, 112px);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: 0.04em;
+    text-shadow: 6px 6px 0 #000;
+  }
+  .intro-rule-sub {
+    font-size: clamp(20px, 2.6vw, 34px);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.88);
+  }
+  .intro-go-word {
+    font-size: clamp(68px, 11vw, 156px);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--dada-yellow);
+    text-shadow: -6px 0 var(--dada-pink), 6px 0 var(--dada-cyan);
+    animation: titleSlam 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .intro-progress-dots {
+    position: fixed;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
+    display: flex;
+    gap: 10px;
+  }
+  .intro-dot {
+    width: 30px;
+    height: 6px;
+    background: rgba(255,255,255,0.22);
+    transition: background 0.25s, transform 0.25s;
+  }
+  .intro-dot.active { background: var(--dada-yellow); transform: scaleY(1.4); }
+  .intro-controls {
+    position: fixed;
+    bottom: 24px;
+    right: 28px;
+    z-index: 9;
+    display: flex;
+    gap: 10px;
+  }
+  .intro-ctrl-btn {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.5);
+    padding: 7px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+  .intro-ctrl-btn:hover { background: var(--dada-yellow); color: #000; border-color: var(--dada-yellow); }
 
   /* 投影端 (HOST) */
   #host-screen {
@@ -210,12 +393,7 @@
     pointer-events: none;
     z-index: 2;
   }
-  .seat-row {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    position: relative;
-  }
+  .seat-row { display: flex; justify-content: center; gap: 12px; position: relative; }
   .seat-unit {
     width: 56px;
     height: 44px;
@@ -424,7 +602,7 @@
   /* 大廳模式 */
   #lobby-overlay { position: absolute; inset: 0; z-index: 25; background: #008080; display: flex; padding: 16px; gap: 16px; }
 
-  /* ===== 最終結算投票（規則說明 ＋ 漂浮亂飛競技場） ===== */
+  /* ===== 最終結算投票（規則說明 ＋ 緩慢漂浮競技場） ===== */
   #final-vote-overlay {
     position: absolute; inset: 0; z-index: 30; background: #090514; color: #fff;
     display: none; flex-direction: column; padding: 12px; gap: 10px;
@@ -582,7 +760,7 @@
 <div id="landing-screen">
   <div class="win95-window" style="width: 100%; max-width: 500px;">
     <div class="win95-titlebar">
-      <span>💾 CAMP_95_V4.EXE - 流唱營行李安檢</span>
+      <span>💾 CAMP_95.EXE - 流唱營行李安檢</span>
       <span>[ _ ][ □ ][ × ]</span>
     </div>
     <div style="padding: 22px; text-align: center;">
@@ -599,6 +777,18 @@
         </button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- 1.5 開場儀式感過場動畫 -->
+<div id="intro-overlay">
+  <canvas id="intro-canvas"></canvas>
+  <div class="intro-scanlines"></div>
+  <div id="intro-stage"></div>
+  <div class="intro-progress-dots" id="intro-dots"></div>
+  <div class="intro-controls">
+    <button class="intro-ctrl-btn" onclick="advanceIntroStep()">下一段 →</button>
+    <button class="intro-ctrl-btn" onclick="finishIntroSequence()">跳過開場 ✕</button>
   </div>
 </div>
 
@@ -627,13 +817,13 @@
       <div style="padding: 12px; border-top: 2px solid #000; display:flex; justify-content:space-between; align-items:center; background:#d4d4d4;">
         <button class="win95-btn" onclick="clearRoomData()">🗑️ 清空雲端資料重來</button>
         <button class="win95-btn green" style="padding: 10px 26px; font-size: 18px;" onclick="startGameFromLobby()">
-          🚀 開始營隊！（DAY 1 安檢）
+          🚀 開始營隊！
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 最終結算投票覆蓋層（先規則 → 按鈕啟動 30 秒亂飄投票） -->
+  <!-- 最終結算投票覆蓋層（先規則 → 按鈕啟動 30 秒緩慢飄浮投票） -->
   <div id="final-vote-overlay">
     <div style="display:flex; justify-content:space-between; align-items:center; background:#1c1033; border:3px solid var(--dada-yellow); padding:10px 18px;">
       <div>
@@ -647,14 +837,13 @@
       </div>
     </div>
     <div id="final-vote-arena">
-      <!-- 投票開始前的規則卡片 -->
       <div id="final-vote-rules-box" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:20; padding:20px;">
         <div class="win95-window" style="max-width:640px; width:100%;">
           <div class="win95-titlebar pink"><span>📢 最終結算規則說明</span></div>
           <div style="padding:24px; text-align:center; line-height:1.7; font-weight:900; font-size:18px;">
-            <p style="margin:0 0 12px;">1. 按下開始後，所有人的禮物會在畫面上<span style="background:var(--dada-yellow); padding:0 6px;">四處亂飄</span>，且不會顯示目前票數！</p>
+            <p style="margin:0 0 12px;">1. 按下開始後，所有人的禮物會在畫面上<span style="background:var(--dada-yellow); padding:0 6px;">緩慢四處飄移</span>，且不會顯示目前票數！</p>
             <p style="margin:0 0 12px;">2. 限時 <span style="color:var(--dada-pink); font-size:24px;">30 秒</span>，滑動手機把你的游標追著禮物跑，狂按四大評分！</p>
-            <p style="margin:0;">3. 系統將合併剛剛每輪的累積票數：<br/>💯 <b>ㄅ級分最高</b> = 最佳禮物（送禮者獲得獎勵）<br/>💀 <b>送這什麼勾八最多前 3 名</b> = 最爛禮物（送禮者接受懲罰）</p>
+            <p style="margin:0;">3. 系統將合併前面各回合的累積票數：<br/>💯 <b>ㄅ級分最高</b> = 最佳禮物（送禮者獲得獎勵）<br/>💀 <b>送這什麼勾八最多前 3 名</b> = 最爛禮物（送禮者接受懲罰）</p>
           </div>
         </div>
       </div>
@@ -668,13 +857,13 @@
       <div style="min-width:0; flex:1;">
         <div style="display:flex; align-items:center; gap:10px;">
           <span id="scene-title" style="font-size: 20px; font-weight: 900;">X 光機行李安檢</span>
-          <span id="turn-pill" class="dada-tag pink" style="font-size: 14px;">等待抽順位...</span>
+          <span id="turn-pill" class="dada-tag pink" style="font-size: 14px;">等待抽人...</span>
         </div>
         <div id="scene-rule" style="font-size: 13px; font-weight: 700; color: #333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
       </div>
     </div>
     <div style="display:flex; gap:6px;">
-      <button class="win95-btn yellow" onclick="pickNextTurn()">🎯 下一位選禮</button>
+      <button class="win95-btn yellow" onclick="pickNextTurn()">🎯 抽出挑選者</button>
       <button class="win95-btn pink" onclick="triggerRandomEventManual()">⚡ 隨機事件</button>
       <button class="win95-btn green" onclick="nextSceneManual()">⏭️ 換場景</button>
       <button class="win95-btn cyan" onclick="openQrModal()">📱 QR</button>
@@ -683,7 +872,6 @@
 
   <!-- 遊戲中主畫面 -->
   <div class="host-body">
-    <!-- 左側：常駐動態場景舞台 -->
     <div class="win95-window stage-window">
       <div class="win95-titlebar">
         <span>📺 LIVE_STAGE.EXE // 營隊現場畫面</span>
@@ -691,21 +879,17 @@
       </div>
 
       <div class="stage-viewport scene-1" id="stage-viewport">
-        <!-- 場景背景視覺層 -->
         <div id="scene-fx-layer" style="position:absolute; inset:0; pointer-events:none; overflow:hidden;"></div>
-        <!-- 隱藏互動特效畫布 -->
         <canvas id="fx-canvas"></canvas>
-
-        <!-- 四場景開箱過場動畫層 -->
         <div id="unbox-anim-stage"></div>
 
         <!-- 等待選禮提示 -->
         <div id="stage-idle-hint" style="position:relative; z-index:10; margin:auto; text-align:center;">
           <div class="dada-tag yellow" style="font-size:25px; padding:10px 24px;" id="idle-main-text">
-            按右上角「🎯 下一位選禮」開始！
+            按右上角「🎯 抽出挑選者」開始！
           </div>
           <div style="margin-top:12px; font-size:15px; font-weight:900; text-shadow:2px 2px 0 #000;" id="idle-sub-text">
-            輪到的同學請看手機畫面挑選一件行李！
+            請在手機畫面挑選一件行李
           </div>
         </div>
 
@@ -740,12 +924,11 @@
           </div>
         </div>
 
-        <!-- 舞台底部：禮物縮圖列 -->
         <div class="gift-shelf" id="gift-shelf"></div>
       </div>
     </div>
 
-    <!-- 右側：四大評價 ＋ 即時聊天室（含營隊工人荒謬提問） -->
+    <!-- 右側：四大評價 ＋ 即時聊天室 -->
     <div class="win95-window" style="min-height: 0;">
       <div class="win95-titlebar pink">
         <span>💬 現場評價與聊天室</span>
@@ -787,7 +970,6 @@
       <button class="win95-btn" onclick="backToLobby()">🏠 回報到大廳</button>
       <button class="win95-btn orange" onclick="openFinalVotingScreen()">🏆 進入最終結算投票</button>
     </div>
-    <div style="font-weight:900; font-size:12px;">💡 場次節奏：安檢3 → 宿舍4 → 嘔吐4 → 倉庫2</div>
     <div style="border:2px inset #fff; padding:2px 10px; font-weight:900; font-size:13px;" id="clock-box">23:30</div>
   </div>
 </div>
@@ -827,7 +1009,7 @@
         <button class="win95-btn" style="padding:2px 6px; font-size:11px;" onclick="reopenRegister()">重登禮物</button>
       </div>
       <div id="player-turn-banner" style="padding:8px; font-weight:900; font-size:14px; text-align:center; background:#fff;">
-        等待主持人開始遊戲...
+        等待主持人開始...
       </div>
     </div>
 
@@ -858,10 +1040,10 @@
   </div>
 </div>
 
-<!-- 手機端：輪到你選禮物 -->
+<!-- 手機端：選擇行李 -->
 <div id="player-pick-modal">
   <div class="win95-window" style="flex:1; min-height:0;">
-    <div class="win95-titlebar pink"><span>🎯 輪到你選禮物了！請點擊一件行李</span></div>
+    <div class="win95-titlebar pink"><span>🎯 請點擊一件行李</span></div>
     <div class="pick-list" id="player-pick-list"></div>
   </div>
 </div>
@@ -913,7 +1095,7 @@
 <div id="bsod-overlay">
   <div style="max-width:740px;">
     <div style="background:#c0c0c0; color:#0000aa; display:inline-block; padding:4px 14px; font-weight:900; margin-bottom:18px;">
-      CAMP_95_V4.EXE 場景切換
+      CAMP_95.EXE 場景切換
     </div>
     <div id="bsod-text" style="font-weight:900; font-size:26px; margin-bottom:14px;"></div>
     <div id="bsod-sub" style="font-size:18px; opacity:0.9;"></div>
@@ -925,7 +1107,7 @@
 
 <script>
 // ==========================================
-// 🔧 FIREBASE 設定（你的專屬專案）
+// 🔧 FIREBASE 設定
 // ==========================================
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAO9Bk3Wd30rLWNfAZ-q6_EB2mtVlSD1ZE",
@@ -943,11 +1125,11 @@ const db = firebase.database();
 const ROOM = "camp95_v4";
 
 // ==========================================
-// 🎭 四場景 ＋ 三欄人設 ＋ 營隊工人荒謬提問庫
+// 🎭 四場景 ＋ 三欄人設 ＋ 營隊工人提問庫
 // ==========================================
 const SCENES = [
   {
-    id: 1, cls: "scene-1", badge: "DAY 1 報到處 (共3輪)", title: "X 光機行李安檢",
+    id: 1, cls: "scene-1", badge: "DAY 1 報到處", title: "X 光機行李安檢",
     rule: "禮物通過 X 光機後，請依照抽出的人設與場景，演繹你掏出禮物的瞬間！",
     bsodT: "正在啟動 DAY 1 報到處 X 光安檢輸送帶...",
     bsodS: "警告：偵測到多名小隊員攜帶極度不合理物品上營。",
@@ -958,7 +1140,7 @@ const SCENES = [
     ]
   },
   {
-    id: 2, cls: "scene-2", badge: "DAY 2 深夜查房 (共4輪)", title: "宿舍書包大突襲",
+    id: 2, cls: "scene-2", badge: "DAY 2 深夜查房", title: "宿舍書包大突襲",
     rule: "隊輔手電筒照過來了！快用抽出的人設解釋為什麼半夜抱著這個東西！",
     bsodT: "ERROR 23:30 // 隊輔手電筒已照進寢室！",
     bsodS: "深夜查房開始，請所有小隊員立刻就定位！",
@@ -970,7 +1152,7 @@ const SCENES = [
     ]
   },
   {
-    id: 3, cls: "scene-3", badge: "DAY 3 惜別晚會 (共4輪)", title: "🤮 劇場集體食物中毒！",
+    id: 3, cls: "scene-3", badge: "DAY 3 惜別晚會", title: "🤮 劇場集體食物中毒！",
     rule: "從舞台往下看台下小孩都在吐！快從包包掏出禮物處理眼前的災情！",
     bsodT: "FATAL_ERROR // 惜別晚會便當大腸桿菌超標！",
     bsodS: "劇場觀眾席一片混亂、好幾個小孩開始吐了！快掏出道具救災！",
@@ -982,10 +1164,10 @@ const SCENES = [
     ]
   },
   {
-    id: 4, cls: "scene-4", badge: "DAY 4 結業式 (共2輪)", title: "二活倉庫失物招領",
-    rule: "最後兩件遺留在倉庫紙箱裡的神秘失物！開箱完畢後立刻進入最終結算投票！",
+    id: 4, cls: "scene-4", badge: "DAY 4 結業式", title: "二活倉庫失物招領",
+    rule: "遺留在倉庫紙箱裡的神秘失物！開箱完畢後立刻進入最終結算投票！",
     bsodT: "營期結束 // 正在清點二活倉庫遺留紙箱...",
-    bsodS: "最後兩件失物！開完就進入全場最終結算投票！",
+    bsodS: "準備進入最後的失物招領環節！",
     scenarios: [
       "大合照前夕全場廣播「請遺失這個怪東西的同學到倉庫紙箱認領」，你只好硬著頭皮衝上去拿！",
       "二活巡邏志工拿著這個東西說要當垃圾丟掉，你激動衝過去搶回來證明它對你多重要！"
@@ -1035,27 +1217,195 @@ let myPlayerName = localStorage.getItem("camp95_v4_pname") || "";
 let myColor = localStorage.getItem("camp95_v4_pcolor") || "";
 let compressedPhotoData = "";
 
-// 3 大隨機事件排程（共 3 次，記者事件保證在嘔吐關）
 let eventSchedule = { blackoutTurn: 4, reporterTurn: 9, lecturerTurn: 12 };
 let triggeredEvents = { blackout: false, reporter: false, lecturer: false };
 let chaosCountdownInterval = null;
 let chaosCountdownSec = 0;
 
-// 最終漂浮投票狀態
 let finalVoteActive = false;
 let finalVoteTimer = null;
 let floatingItems = [];
 let floatAnimFrame = null;
 
-// 特效畫布與長按狀態
 let fxParticles = [];
 let hostMouseDown = false;
 let hostMousePos = { x: 0, y: 0 };
 let staffBotTimer = null;
 
+// 開場過場控制狀態
+let introStepIdx = 0;
+let introTimer = null;
+let introAnimFrame = null;
+let introParticles = [];
+let introActive = false;
+let introRunningForSession = false;
+
+const INTRO_STEPS = [
+  { kind: "boot", duration: 1900 },
+  { kind: "title", duration: 3000 },
+  { kind: "rule", num: "01", accent: "#ffe600", big: "抽出行李", sub: "只看神秘線索，盲選上台", duration: 2500 },
+  { kind: "rule", num: "02", accent: "#00f0ff", big: "即興演繹", sub: "依個性・年紀・怪奇興趣掏出它", duration: 2600 },
+  { kind: "rule", num: "03", accent: "#ff007f", big: "全場評價", sub: "ㄅ級分／叫隊輔來／我的刀呢／送這什麼勾八", duration: 2800 },
+  { kind: "rule", num: "04", accent: "#39ff14", big: "突發事件", sub: "停電・記者・講師隨時突襲現場", duration: 2600 },
+  { kind: "rule", num: "05", accent: "#ff5e00", big: "終局 30 秒", sub: "游標追著禮物按評分，揭曉最神與最爛", duration: 2800 },
+  { kind: "go", duration: 1500 }
+];
+
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get("mode") === "player") {
   window.addEventListener("DOMContentLoaded", () => enterPlayerMode());
+}
+
+// ==========================================
+// 🎬 開場儀式感序列（標題特效 ＋ 極簡大字滑入）
+// ==========================================
+function startIntroSequence() {
+  if (introRunningForSession) return;
+  introRunningForSession = true;
+  introActive = true;
+  introStepIdx = 0;
+
+  const ov = document.getElementById("intro-overlay");
+  ov.classList.remove("fade-out");
+  ov.style.display = "flex";
+
+  // 渲染底部進度條
+  const dots = document.getElementById("intro-dots");
+  dots.innerHTML = INTRO_STEPS.map((_, i) => `<div class="intro-dot" id="intro-dot-${i}"></div>`).join("");
+
+  // 啟動開場特效 Canvas
+  const canvas = document.getElementById("intro-canvas");
+  const ctx = canvas.getContext("2d");
+  const resizeIntro = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+  resizeIntro();
+  introParticles = [];
+
+  const drawIntroFx = () => {
+    if (!introActive) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 淡背景流動網格斜線
+    ctx.strokeStyle = "rgba(255,255,255,0.035)";
+    ctx.lineWidth = 1;
+    const t = Date.now() * 0.04;
+    for (let x = -canvas.height + (t % 80); x < canvas.width + 80; x += 80) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + canvas.height * 0.4, canvas.height);
+      ctx.stroke();
+    }
+
+    // 粒子爆發
+    for (let i = introParticles.length - 1; i >= 0; i--) {
+      const p = introParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.life -= p.decay;
+      if (p.life <= 0) { introParticles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+    }
+    introAnimFrame = requestAnimationFrame(drawIntroFx);
+  };
+  drawIntroFx();
+
+  renderIntroStep();
+}
+
+function burstIntroParticles(color, count = 42) {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  const palette = [color, "#ffffff", "#ffe600", "#ff007f", "#00f0ff"];
+  for (let i = 0; i < count; i++) {
+    const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+    const sp = 5 + Math.random() * 14;
+    introParticles.push({
+      x: cx, y: cy,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      size: 6 + Math.random() * 12,
+      rot: Math.random() * Math.PI,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      life: 1,
+      decay: 0.014 + Math.random() * 0.012
+    });
+  }
+}
+
+function renderIntroStep() {
+  if (introTimer) clearTimeout(introTimer);
+  const step = INTRO_STEPS[introStepIdx];
+  if (!step) { finishIntroSequence(); return; }
+
+  document.querySelectorAll(".intro-dot").forEach((d, i) => {
+    d.classList.toggle("active", i === introStepIdx);
+  });
+
+  const stage = document.getElementById("intro-stage");
+  const giftCnt = Object.keys(allGifts).length || 13;
+
+  if (step.kind === "boot") {
+    stage.innerHTML = `
+      <div class="intro-boot-box">
+        <div>&gt; BOOTING CAMP_95.EXE...</div>
+        <div style="margin-top:8px;">&gt; LOADING ${giftCnt} PACKAGES... OK</div>
+        <div style="margin-top:8px; color:var(--dada-yellow);">&gt; PREPARING STAGE &amp; RULES...</div>
+        <div class="intro-boot-bar"><div class="intro-boot-fill"></div></div>
+      </div>
+    `;
+  } else if (step.kind === "title") {
+    burstIntroParticles("#ffe600", 56);
+    stage.innerHTML = `
+      <div class="intro-sub-pill">CAMP_95.EXE // LIVE EXCHANGE</div>
+      <div class="intro-glitch-title">流唱營小隊員<br/>上營帶了什麼？！</div>
+    `;
+  } else if (step.kind === "rule") {
+    burstIntroParticles(step.accent, 34);
+    stage.innerHTML = `
+      <div class="intro-rule-slide">
+        <div class="intro-rule-num" style="background:${step.accent};">${step.num}</div>
+        <div class="intro-rule-big" style="color:${step.accent};">${step.big}</div>
+        <div class="intro-rule-sub">${step.sub}</div>
+      </div>
+    `;
+  } else if (step.kind === "go") {
+    burstIntroParticles("#39ff14", 68);
+    stage.innerHTML = `<div class="intro-go-word">START!</div>`;
+  }
+
+  introTimer = setTimeout(() => {
+    introStepIdx++;
+    renderIntroStep();
+  }, step.duration);
+}
+
+function advanceIntroStep() {
+  if (!introActive) return;
+  introStepIdx++;
+  renderIntroStep();
+}
+
+function finishIntroSequence() {
+  if (!introActive) return;
+  introActive = false;
+  if (introTimer) clearTimeout(introTimer);
+  if (introAnimFrame) cancelAnimationFrame(introAnimFrame);
+
+  const ov = document.getElementById("intro-overlay");
+  ov.classList.add("fade-out");
+  setTimeout(() => {
+    ov.style.display = "none";
+    ov.classList.remove("fade-out");
+  }, 550);
+
+  db.ref(`${ROOM}/gameState`).update({ phase: "playing", sceneIdx: 0, activeUnbox: null, currentTurnPlayerId: null, currentTurnPlayerName: "" });
 }
 
 // ==========================================
@@ -1078,7 +1428,6 @@ function enterHostMode() {
     document.getElementById("clock-box").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }, 1000);
 
-  // 定時觸發營隊工人荒謬提問
   staffBotTimer = setInterval(() => {
     if (gameState.phase === "playing" && !finalVoteActive) {
       const q = STAFF_ABSURD_QUESTIONS[Math.floor(Math.random() * STAFF_ABSURD_QUESTIONS.length)];
@@ -1118,7 +1467,6 @@ function initFxEngine() {
   const loop = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // 場景 2（宿舍）：長按一直亮著的光暈
     if (gameState.sceneIdx === 1) {
       const drawGlow = (gx, gy) => {
         const grad = ctx.createRadialGradient(gx, gy, 8, gx, gy, 115);
@@ -1268,14 +1616,13 @@ function initHostListeners() {
     addChatMessage(`💬 ${data.sender || "小隊員"}：${data.label}`, false);
 
     if (finalVoteActive && data.type && ["b", "ta", "knife", "wtf"].includes(data.type)) {
-      // 游標到哪個漂浮禮物上就給哪個禮物加分（不顯示分數）
       const cur = liveCursors[data.senderId];
       if (cur) {
         const px = (cur.x / 100) * window.innerWidth;
         const py = (cur.y / 100) * window.innerHeight;
         floatingItems.forEach((item) => {
           const r = item.el.getBoundingClientRect();
-          const pad = 16; // 寬容判定區讓亂飄時好點中
+          const pad = 16;
           if (px >= r.left - pad && px <= r.right + pad && py >= r.top - pad && py <= r.bottom + pad) {
             db.ref(`${ROOM}/gifts/${item.id}/scores/${data.type}`).transaction((v) => (v || 0) + 1);
             item.el.classList.add("hit-flash");
@@ -1295,16 +1642,24 @@ function initHostListeners() {
 
 function applyHostGameState(prevUnboxId) {
   document.getElementById("lobby-overlay").style.display = gameState.phase === "lobby" ? "flex" : "none";
+  if (gameState.phase === "intro") {
+    startIntroSequence();
+    return;
+  }
+  if (gameState.phase === "lobby") {
+    introRunningForSession = false;
+  }
   renderSceneStage(gameState.sceneIdx || 0);
 
   const turnPill = document.getElementById("turn-pill");
   if (gameState.currentTurnPlayerName) {
-    turnPill.textContent = `🎯 現在輪到：${gameState.currentTurnPlayerName}`;
-    document.getElementById("idle-main-text").textContent = `🎯 輪到【${gameState.currentTurnPlayerName}】選禮物！`;
-    document.getElementById("idle-sub-text").textContent = `${gameState.currentTurnPlayerName} 請看手機挑選行李（主持人也可直接點下方縮圖）`;
+    turnPill.textContent = `🎯 ${gameState.currentTurnPlayerName}`;
+    document.getElementById("idle-main-text").textContent = `🎯 ${gameState.currentTurnPlayerName} 挑選行李！`;
+    document.getElementById("idle-sub-text").textContent = `${gameState.currentTurnPlayerName} 請看手機挑選行李`;
   } else {
-    turnPill.textContent = "等待抽下一位...";
-    document.getElementById("idle-main-text").textContent = "按右上角「🎯 下一位選禮」抽人！";
+    turnPill.textContent = "等待抽人...";
+    document.getElementById("idle-main-text").textContent = "按右上角「🎯 抽出挑選者」開始！";
+    document.getElementById("idle-sub-text").textContent = "請在手機畫面挑選一件行李";
   }
 
   const unboxCard = document.getElementById("unbox-stage-card");
@@ -1338,7 +1693,6 @@ function renderSceneStage(idx) {
   } else if (idx === 1) {
     fx.innerHTML = `<div class="flashlight-beam"></div><div style="position:absolute; top:12px; right:16px; color:#ff007f; font-weight:900; font-size:14px;">🔦 23:30 宿舍查房中</div>`;
   } else if (idx === 2) {
-    // 場景 3：劇場座位（從舞台往下看）＋幾個小孩一直在嘔吐
     const seatRowHtml = (count, scale, kidIndices) => {
       let seats = "";
       for (let i = 0; i < count; i++) {
@@ -1357,7 +1711,6 @@ function renderSceneStage(idx) {
       <div class="stage-edge-fg">🎭 舞台邊緣（往下俯瞰觀眾席） 🎭</div>
     `;
   } else {
-    // 場景 4：堆滿紙箱的倉庫
     fx.innerHTML = `
       <div class="warehouse-lamp"></div>
       <div class="warehouse-floor"></div>
@@ -1440,13 +1793,13 @@ function rerollPersona() {
   animatePersonaRoll(updated);
 }
 
-// 演完後公布禮物本體
 function revealGiftSpotlight() {
   const unbox = gameState.activeUnbox;
   if (!unbox) return;
   const gift = allGifts[unbox.giftId];
   if (!gift) return;
 
+  gift.revealed = true;
   db.ref(`${ROOM}/gifts/${unbox.giftId}/revealed`).set(true);
 
   const ov = document.getElementById("spotlight-overlay");
@@ -1461,7 +1814,7 @@ function revealGiftSpotlight() {
       由 <span style="color:var(--dada-pink);">${gift.donorName}</span> 帶上營隊 → 被 <span style="color:var(--dada-green);">${unbox.pickerName}</span> 抽走！
     </div>
     <button class="win95-btn green" style="padding:14px 32px; font-size:20px;" onclick="closeRevealAndAdvance()">
-      ✅ 完成！準備換下一位
+      ✅ 完成！準備下一位
     </button>
   `;
   ov.style.display = "flex";
@@ -1486,7 +1839,7 @@ function closeRevealAndAdvance() {
     showSpecificChaosEvent("lecturer");
   }
 
-  // 嚴格場次節奏：3 -> 4(累計7) -> 4(累計11) -> 2(累計13)
+  // 幕後場次切換：3 -> 4(累計7) -> 4(累計11) -> 2(累計13)
   if (revealedCnt === 3 && gameState.sceneIdx === 0) {
     triggerSceneTransition(1);
   } else if (revealedCnt === 7 && gameState.sceneIdx === 1) {
@@ -1560,7 +1913,7 @@ function closeChaosModal() {
 }
 
 // ==========================================
-// 🏆 最終結算（先講規則 → 按鈕啟動 30 秒亂飄投票 → 聚光燈揭曉 → 總排名）
+// 🏆 最終結算（先規則 → 30 秒緩慢飄移投票 → 聚光燈揭曉 → 總排名）
 // ==========================================
 function openFinalVotingScreen() {
   finalVoteActive = false;
@@ -1575,14 +1928,13 @@ function openFinalVotingScreen() {
   document.getElementById("final-vote-timer").style.color = "var(--dada-cyan)";
   document.getElementById("final-vote-status").textContent = "確認規則後，按下右側按鈕啟動 30 秒投票！";
 
-  // 清除上次的漂浮卡片
   document.querySelectorAll(".floating-gift-card").forEach(el => el.remove());
 }
 
 function begin30SecFloatingVote() {
   document.getElementById("final-vote-rules-box").style.display = "none";
   document.getElementById("btn-start-vote-30").style.display = "none";
-  document.getElementById("final-vote-status").textContent = "🔥 限時 30 秒！游標追著亂飄的禮物狂按四個評分！";
+  document.getElementById("final-vote-status").textContent = "🔥 限時 30 秒！游標追著飄移的禮物狂按四個評分！";
 
   const arena = document.getElementById("final-vote-arena");
   const aw = arena.clientWidth;
@@ -1601,13 +1953,13 @@ function begin30SecFloatingVote() {
     const x = Math.random() * Math.max(40, aw - 156);
     const y = Math.random() * Math.max(40, ah - 135);
     const angle = Math.random() * Math.PI * 2;
-    const speed = 1.6 + Math.random() * 2.1;
+    // 緩慢飄移速度（原本 1.6~3.7，調整為 0.35~0.75）
+    const speed = 0.35 + Math.random() * 0.4;
     floatingItems.push({ id: g.id, el, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
   });
 
   finalVoteActive = true;
 
-  // 讓禮物四處遊移反彈
   const animateFloat = () => {
     const curW = arena.clientWidth;
     const curH = arena.clientHeight;
@@ -1625,7 +1977,6 @@ function begin30SecFloatingVote() {
   };
   floatAnimFrame = requestAnimationFrame(animateFloat);
 
-  // 30 秒倒數
   let sec = 30;
   const timerEl = document.getElementById("final-vote-timer");
   timerEl.style.color = "var(--dada-pink)";
@@ -1644,7 +1995,6 @@ function begin30SecFloatingVote() {
   }, 1000);
 }
 
-// 頒獎 1：「最佳禮物是...」→ 聚光燈撒下 → 亮出禮物
 function startBestGiftReveal() {
   const list = Object.values(allGifts);
   const byBest = [...list].sort((a, b) => (b.scores?.b || 0) - (a.scores?.b || 0));
@@ -1674,7 +2024,6 @@ function startBestGiftReveal() {
   }, 1800);
 }
 
-// 頒獎 2：「最爛禮物前三名是...」→ 聚光燈撒下 → 亮出三名
 function startWorstGiftReveal() {
   const list = Object.values(allGifts);
   const worst3 = [...list].sort((a, b) => (b.scores?.wtf || 0) - (a.scores?.wtf || 0)).slice(0, 3);
@@ -1707,7 +2056,6 @@ function startWorstGiftReveal() {
   }, 1800);
 }
 
-// 頒獎 3：總排名表
 function showFullRankingTable() {
   const list = Object.values(allGifts).sort((a, b) => (b.scores?.b || 0) - (a.scores?.b || 0));
   document.getElementById("spotlight-beam-slot").innerHTML = "";
@@ -1783,7 +2131,7 @@ function renderGiftShelf() {
     el.onclick = () => {
       if (g.status === "picked") return;
       if (!gameState.currentTurnPlayerId) {
-        alert("請先按右上角「🎯 下一位選禮」抽出目前輪到誰喔！");
+        alert("請先按右上角「🎯 抽出挑選者」喔！");
         return;
       }
       triggerGiftPick(g.id, gameState.currentTurnPlayerId, gameState.currentTurnPlayerName);
@@ -1800,22 +2148,26 @@ function renderGiftShelf() {
 function startGameFromLobby() {
   const cnt = Object.keys(allGifts).length;
   if (cnt === 0) { alert("還沒有人登記禮物喔！"); return; }
+  const bPool = [2, 4, 5, 6].filter(n => n < cnt);
+  const rPool = [8, 9, 10].filter(n => n < cnt);
   eventSchedule = {
-    blackoutTurn: 2 + Math.floor(Math.random() * 5),
-    reporterTurn: 8 + Math.floor(Math.random() * 4),
-    lecturerTurn: Math.min(cnt, 11 + Math.floor(Math.random() * 2))
+    blackoutTurn: bPool.length ? bPool[Math.floor(Math.random() * bPool.length)] : 2,
+    reporterTurn: rPool.length ? rPool[Math.floor(Math.random() * rPool.length)] : Math.min(cnt - 1, 9),
+    lecturerTurn: cnt >= 12 ? 12 : Math.max(1, cnt - 1)
   };
   triggeredEvents = { blackout: false, reporter: false, lecturer: false };
-  db.ref(`${ROOM}/gameState`).update({ phase: "playing", sceneIdx: 0, activeUnbox: null, currentTurnPlayerId: null, currentTurnPlayerName: "" });
+  introRunningForSession = false;
+  db.ref(`${ROOM}/gameState`).update({ phase: "intro", sceneIdx: 0, activeUnbox: null, currentTurnPlayerId: null, currentTurnPlayerName: "" });
 }
 
 function backToLobby() {
   finalVoteActive = false;
+  introRunningForSession = false;
+  if (introActive) finishIntroSequence();
   document.getElementById("final-vote-overlay").style.display = "none";
   db.ref(`${ROOM}/gameState/phase`).set("lobby");
 }
 
-// 嚴格確保抽過禮物的人絕不再被抽中
 function pickNextTurn() {
   if (gameState.activeUnbox) {
     alert("目前還有人在開箱演戲中，請先按「✨ 演完了！公布禮物本體」結束這一輪！");
@@ -1832,13 +2184,13 @@ function pickNextTurn() {
     currentTurnPlayerName: chosen.donorName,
     activeUnbox: null
   });
-  addChatMessage(`🎯 系統點名：輪到【${chosen.donorName}】挑選禮物！`, true);
+  addChatMessage(`🎯 系統點名：【${chosen.donorName}】挑選行李`, true);
 }
 
 function triggerGiftPick(giftId, pickerId, pickerName) {
   const gift = allGifts[giftId];
   if (!gift || gift.status === "picked") return;
-  if (allGifts[pickerId] && allGifts[pickerId].hasPicked) return; // 防止同人重複挑選
+  if (allGifts[pickerId] && allGifts[pickerId].hasPicked) return;
 
   const sc = SCENES[gameState.sceneIdx || 0];
   const unboxData = {
@@ -1848,7 +2200,6 @@ function triggerGiftPick(giftId, pickerId, pickerName) {
     hobby: HOBBIES[Math.floor(Math.random() * HOBBIES.length)],
     scenario: sc.scenarios[Math.floor(Math.random() * sc.scenarios.length)]
   };
-  // 立刻標記禮物已被挑走、且該玩家已完成挑選（確保一人只抽一個）
   db.ref(`${ROOM}/gifts/${giftId}`).update({ status: "picked", pickedBy: pickerId, pickedByName: pickerName });
   if (allGifts[pickerId]) {
     allGifts[pickerId].hasPicked = true;
@@ -1968,8 +2319,9 @@ function enterPlayerMode() {
     gameState = snap.val() || gameState;
     const banner = document.getElementById("player-turn-banner");
     if (gameState.phase === "lobby") banner.textContent = "⏳ 已報到！等待主持人開始...";
-    else if (gameState.currentTurnPlayerId === myPlayerId) banner.textContent = "🎯 現在輪到你選禮物了！";
-    else if (gameState.currentTurnPlayerName) banner.textContent = `👀 目前輪到：${gameState.currentTurnPlayerName}`;
+    else if (gameState.phase === "intro") banner.textContent = "🎬 請看大螢幕開場說明！";
+    else if (gameState.currentTurnPlayerId === myPlayerId) banner.textContent = "🎯 請挑選你的行李！";
+    else if (gameState.currentTurnPlayerName) banner.textContent = `👀 當前挑選者：${gameState.currentTurnPlayerName}`;
     else banner.textContent = "👀 觀看舞台演戲中！";
     checkMyTurnModal();
   });
