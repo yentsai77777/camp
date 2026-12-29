@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>CAMP_95.EXE // 流唱營小隊員奇葩行李實錄</title>
-<!-- Firebase Compat SDK (免打包直接用) -->
+<!-- Firebase Compat SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <style>
@@ -389,7 +389,7 @@
     <div class="win95-window" style="min-height: 0;">
       <div class="win95-titlebar pink">
         <span>📡 現場荒謬度監控.dll</span>
-        <span id="online-count">線上：1 人</span>
+        <span id="online-count">線上：0 人</span>
       </div>
       <div style="padding: 14px; display: flex; flex-direction: column; gap: 14px; flex: 1; overflow: hidden;">
         <div>
@@ -538,16 +538,17 @@
 
 <script>
 // ==========================================
-// 🔧 FIREBASE 設定區（貼上你的設定就能 13 人手機連線）
+// 🔧 FIREBASE 設定區（已填入你的專屬專案設定）
 // ==========================================
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyAO9Bk3Wd30rLWNfAZ-q6_EB2mtVlSD1ZE",
+  authDomain: "camp-d85e7.firebaseapp.com",
+  databaseURL: "https://camp-d85e7-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "camp-d85e7",
+  storageBucket: "camp-d85e7.firebasestorage.app",
+  messagingSenderId: "998104102328",
+  appId: "1:998104102328:web:8a3b8f4c85533993d94b4d",
+  measurementId: "G-HLSED2GBFQ"
 };
 
 let db = null;
@@ -566,7 +567,7 @@ if (FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.apiKey) {
 
 document.getElementById("fb-status-badge").textContent = isFirebaseReady
   ? "✅ Firebase 雲端連線已就緒（支援 13 人手機掃碼）"
-  : "⚡ 目前為單機展示模式（填入 Firebase 設定即可手機連線）";
+  : "⚡ 目前為單機展示模式";
 
 // ==========================================
 // 🎭 四階段場景與流唱營題庫
@@ -686,6 +687,11 @@ function enterPlayerMode() {
   document.getElementById("landing-screen").style.display = "none";
   document.getElementById("player-screen").style.display = "flex";
   if (isFirebaseReady) {
+    // 註冊在線狀態（離線自動移除）
+    const myPresenceRef = db.ref(`${ROOM_ID}/online`).push();
+    myPresenceRef.set(true);
+    myPresenceRef.onDisconnect().remove();
+
     db.ref(`${ROOM_ID}/sceneIdx`).on("value", (snap) => {
       const idx = snap.val() || 0;
       const sc = SCENES[idx] || SCENES[0];
@@ -869,8 +875,15 @@ function resetAllGame() {
 // 📡 Firebase 即時同步邏輯
 // ==========================================
 function initHostFirebase() {
+  // 監聽在線人數
+  db.ref(`${ROOM_ID}/online`).on("value", (snap) => {
+    const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+    document.getElementById("online-count").textContent = `線上：${count} 人`;
+  });
+
+  // 監聽手機端發送的彈幕與荒謬值
   const reactRef = db.ref(`${ROOM_ID}/reactions`);
-  reactRef.remove(); // 清空舊彈幕
+  reactRef.remove();
   reactRef.on("child_added", (snap) => {
     const data = snap.val();
     if (!data) return;
