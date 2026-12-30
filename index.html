@@ -188,7 +188,6 @@
     100% { transform: translate(-2px, -2px) skewX(-4deg); }
   }
 
-  /* 事件視窗彈出衝擊動畫 */
   @keyframes chaosPopIn {
     0% { transform: scale(1.22) skewX(-5deg); opacity: 0; filter: hue-rotate(90deg); }
     50% { transform: scale(0.96) skewX(2deg); opacity: 1; }
@@ -330,7 +329,7 @@
     z-index: 18;
   }
 
-  /* 修正後的待選提示位置（固定於上方，完全不遮擋下方 X 光機與場景） */
+  /* 待選提示固定於上方，不遮擋 X 光機 */
   #stage-idle-hint {
     position: relative;
     z-index: 10;
@@ -499,18 +498,69 @@
   }
   @keyframes popOutBox { 0% { bottom: 20px; transform: scale(0.4); opacity: 0; } 55% { bottom: 145px; transform: scale(1.12) rotate(5deg); opacity: 1; } 100% { bottom: 135px; transform: scale(1) rotate(0deg); opacity: 1; } }
 
-  /* 舞台中央開箱卡 */
+  /* 舞台中央開箱卡（純情境大字版） */
   .unbox-stage-card {
-    position: relative; z-index: 12; margin: auto; width: 96%; max-width: 780px;
+    position: relative; z-index: 12; margin: auto; width: 96%; max-width: 820px;
     background: rgba(192, 192, 192, 0.96); color: #000; border: 4px solid #000; box-shadow: 8px 8px 0 #000;
     display: none; flex-direction: column;
   }
   .unbox-stage-card.active { display: flex; }
 
-  .persona-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
-  .slot-box { background: #000; color: var(--dada-yellow); border: 3px solid #000; padding: 6px; text-align: center; }
-  .slot-label { font-size: 11px; color: var(--dada-cyan); font-weight: 900; margin-bottom: 3px; }
-  .slot-val { font-size: 17px; font-weight: 900; min-height: 24px; }
+  /* 情境抽取槽樣式與動畫 */
+  .scenario-slot-box {
+    margin-top: 12px;
+    background: #111;
+    color: #fff;
+    border: 4px solid #000;
+    box-shadow: inset 0 0 18px rgba(0,240,255,0.22), 5px 5px 0 #000;
+    padding: 18px 20px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .scenario-slot-box.rolling {
+    background: #0b0618;
+    border-color: var(--dada-cyan);
+    box-shadow: 0 0 22px rgba(0,240,255,0.6), 5px 5px 0 #000;
+  }
+  .scenario-slot-box.rolling #slot-scenario {
+    color: var(--dada-cyan);
+    animation: slotTickBlur 0.08s infinite alternate;
+  }
+  @keyframes slotTickBlur {
+    0% { transform: translateY(-4px); opacity: 0.72; }
+    100% { transform: translateY(4px); opacity: 1; }
+  }
+  .scenario-slot-box.locked {
+    background: #fff;
+    color: #000;
+    border-color: #000;
+    animation: slotLockPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes slotLockPop {
+    0% { transform: scale(1.06); background: var(--dada-yellow); }
+    100% { transform: scale(1); background: #fff; }
+  }
+  #slot-scenario {
+    font-size: clamp(19px, 2.2vw, 24px);
+    font-weight: 900;
+    line-height: 1.5;
+  }
+  #scenario-status-badge {
+    display: inline-block;
+    align-self: flex-start;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 8px;
+    background: #000;
+    color: var(--dada-green);
+    letter-spacing: 1px;
+  }
 
   /* 舞台底部禮物縮圖列 */
   .gift-shelf {
@@ -776,7 +826,7 @@
         <canvas id="fx-canvas"></canvas>
         <div id="unbox-anim-stage"></div>
 
-        <!-- 等待選禮提示（固定於上方，不遮擋 X 光機） -->
+        <!-- 等待選禮提示 -->
         <div id="stage-idle-hint">
           <div class="dada-tag yellow" style="font-size:25px; padding:10px 24px;" id="idle-main-text">
             按右上角「🎯 抽出挑選者」開始！
@@ -784,7 +834,7 @@
           <div id="idle-sub-text">請在手機畫面挑選一件行李</div>
         </div>
 
-        <!-- 開箱與小隊員人設演戲卡片 -->
+        <!-- 開箱與掏出禮物情境卡片（無抽選人設） -->
         <div class="unbox-stage-card" id="unbox-stage-card">
           <div class="win95-titlebar pink">
             <span id="unbox-header-text">🎁 正在開箱！</span>
@@ -792,24 +842,19 @@
               ✨ 演完了！公布禮物本體
             </button>
           </div>
-          <div style="padding: 12px; display:grid; grid-template-columns: 180px 1fr; gap: 14px; align-items:center;">
+          <div style="padding: 16px; display:grid; grid-template-columns: 195px 1fr; gap: 18px; align-items:center;">
             <div style="text-align:center;">
-              <img id="unbox-photo" src="" style="width:175px; height:175px; object-fit:cover; border:3px solid #000; background:#fff;" />
-              <div id="unbox-hint-text" style="margin-top:6px; font-size:12px; font-weight:900; background:var(--dada-yellow); border:2px solid #000; padding:3px 6px;"></div>
+              <img id="unbox-photo" src="" style="width:190px; height:190px; object-fit:cover; border:3px solid #000; background:#fff;" />
+              <div id="unbox-hint-text" style="margin-top:8px; font-size:13px; font-weight:900; background:var(--dada-yellow); border:2px solid #000; padding:4px 6px;"></div>
             </div>
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span class="dada-tag cyan" style="font-size:14px;">🎭 小隊員隨機人設</span>
-                <button class="win95-btn" style="font-size:12px; padding:3px 8px;" onclick="rerollPersona()">🎲 重抽人設</button>
+                <span class="dada-tag cyan" style="font-size:15px;">🎬 拿出禮物的專屬情境</span>
+                <button class="win95-btn" style="font-size:12px; padding:4px 10px;" onclick="rerollScenario()">🎲 重抽情境</button>
               </div>
-              <div class="persona-slots">
-                <div class="slot-box"><div class="slot-label">個性</div><div class="slot-val" id="slot-personality">---</div></div>
-                <div class="slot-box"><div class="slot-label">年紀</div><div class="slot-val" id="slot-age">---</div></div>
-                <div class="slot-box"><div class="slot-label">超怪興趣</div><div class="slot-val" id="slot-hobby">---</div></div>
-              </div>
-              <div style="background:#fff; border:3px solid #000; padding:10px 12px; font-size:15px; font-weight:900; line-height:1.45;">
-                <span style="background:#000; color:#39ff14; padding:1px 6px; font-size:12px; margin-right:6px;">拿出禮物的場景</span>
-                <span id="slot-scenario">---</span>
+              <div class="scenario-slot-box" id="scenario-slot-box">
+                <span id="scenario-status-badge">🎰 情境抽取中...</span>
+                <div id="slot-scenario">---</div>
               </div>
             </div>
           </div>
@@ -1016,42 +1061,54 @@ const db = firebase.database();
 const ROOM = "camp95_v4";
 
 // ==========================================
-// 🎭 四場景 ＋ 三欄人設 ＋ 營隊工人提問庫
+// 🎭 四場景 ＋ 29 則不重複搞怪掏禮物情境
 // ==========================================
 const SCENES = [
   {
     id: 1, cls: "scene-1", badge: "DAY 1 報到處", title: "X 光機行李安檢",
-    rule: "禮物通過 X 光機後，請依照抽出的人設與場景，演繹你掏出禮物的瞬間！",
+    rule: "禮物通過 X 光機後，請依照抽出的荒謬情境，演繹你掏出禮物的瞬間！",
     bsodT: "正在啟動 DAY 1 報到處 X 光安檢輸送帶...",
     bsodS: "警告：偵測到多名小隊員攜帶極度不合理物品上營。",
     scenarios: [
       "報到處排隊時包包拉鍊突然爆開，這個東西滾到隊輔腳邊，你只好硬著頭皮撿起來解釋！",
       "X 光機突然響起刺耳警報，安檢人員大喊「把裡面那個掏出來！」，全場目光瞬間聚焦在你身上！",
-      "隊輔親切問你「上營有帶什麼特別的嗎？」，你一臉得意地從包包深處掏出了這個！"
+      "隊輔親切問你「上營有帶什麼特別的嗎？」，你一臉得意地從包包深處掏出了這個！",
+      "把行李放上輸送帶時，這個東西竟然自己從縫隙滑出來掉在簽到簿上，把大家的名字全壓住了！",
+      "報到處冷氣突然壞掉全場一片死寂，你伸手進包包找學生證，卻手滑把這玩意高高舉在半空中！",
+      "隊輔正在發營服，你一臉誠懇把這個東西雙手奉上拍在報到桌上說：「學長，這是我的入營見面禮。」",
+      "安檢人員懷疑你是混進來的可疑人士、叫你交出身分證明，你一慌張竟然從口袋掏出了這個東西！"
     ]
   },
   {
     id: 2, cls: "scene-2", badge: "DAY 2 深夜查房", title: "宿舍書包大突襲",
-    rule: "隊輔手電筒照過來了！快用抽出的人設解釋為什麼半夜抱著這個東西！",
+    rule: "隊輔手電筒照過來了！請依照抽出的情境，解釋為什麼半夜抱著這個東西！",
     bsodT: "ERROR 23:30 // 隊輔手電筒已照進寢室！",
     bsodS: "深夜查房開始，請所有小隊員立刻就定位！",
     scenarios: [
       "半夜 12 點隊輔突然推門用手電筒照你，發現你躲在棉被裡偷玩這個東西！",
       "室友半夜被怪聲吵醒，開燈一看你正一臉認真地對著這個東西做神秘儀式！",
       "查房時床底下突然滑出這個東西，隊輔臉色一沉問「這是誰的違禁品？」你只好承認！",
-      "你在走廊偷偷摸摸拿著這個東西，轉角直接撞上剛巡房完的總召！"
+      "你在走廊偷偷摸摸拿著這個東西，轉角直接撞上剛巡房完的總召！",
+      "半夜大家講鬼故事講到最高潮，房門突然喀嚓一聲打開，你冷靜掏出這個東西說「別怕，這可以驅邪！」",
+      "室友打呼聲震天響，你氣到從上舖翻身下床，掏出這個東西準備對他展開深夜反擊！",
+      "熄燈後你想去裝水卻摸黑抓錯東西，走到交誼廳才發現懷裡死死抱著這個，剛好跟吃宵夜的工人對到眼！",
+      "隊輔進來點名問「還有人沒睡嗎？」，你突然從枕頭底下慢動作抽出這個東西，深情望著它不發一語！"
     ]
   },
   {
     id: 3, cls: "scene-3", badge: "DAY 3 惜別晚會", title: "🤮 劇場集體食物中毒！",
-    rule: "從舞台往下看台下小孩都在吐！快從包包掏出禮物處理眼前的災情！",
+    rule: "從舞台往下看台下小孩都在吐！快依照抽出的災情情境掏出禮物處理現場！",
     bsodT: "FATAL_ERROR // 惜別晚會便當大腸桿菌超標！",
     bsodS: "劇場觀眾席一片混亂、好幾個小孩開始吐了！快掏出道具救災！",
     scenarios: [
       "總召突然吐在主音響上、音樂滋滋亂叫！你衝上台掏出這個東西大喊「用這個可以修好！」",
       "前排小隊員臉色發青快暈倒了！你立刻半跪在地，掏出這個東西幫他進行緊急急救！",
       "廁所排隊排到二活樓梯間，大家快忍不住了！你掏出這個東西大喊「靠這個可以撐住！」",
-      "整個劇場瀰漫神秘酸味、一片哀嚎！你淡定掏出這個東西，示範它如何安撫崩潰的眾人！"
+      "整個劇場瀰漫神秘酸味、一片哀嚎！你淡定掏出這個東西，示範它如何安撫崩潰的眾人！",
+      "晚會主持人講感性串場講到一半直接跑去旁邊乾嘔，你臨危受命衝上舞台，舉起這個東西即興撐場！",
+      "台上樂團主唱唱到副歌突然噴吐，你從觀眾席帥氣衝上台，掏出這個東西幫他接力完成這首歌！",
+      "救護車還沒來、現場亂成喪屍片，你站上紅椅大喊「全部冷靜聽我指揮！」並霸氣亮出了這個東西！",
+      "生活組長含淚問「還有誰能幫我清理第一排地板？」，你義不容辭從包包掏出這個東西說「交給我吧！」"
     ]
   },
   {
@@ -1061,14 +1118,14 @@ const SCENES = [
     bsodS: "準備進入最後的失物招領環節！",
     scenarios: [
       "大合照前夕全場廣播「請遺失這個怪東西的同學到倉庫紙箱認領」，你只好硬著頭皮衝上去拿！",
-      "二活巡邏志工拿著這個東西說要當垃圾丟掉，你激動衝過去搶回來證明它對你多重要！"
+      "二活巡邏志工拿著這個東西說要當垃圾丟掉，你激動衝過去搶回來證明它對你多重要！",
+      "結業式感性回顧影片播到一半，大螢幕突然切到倉庫監視器拍到你偷塞這東西進去，你只好上台說明！",
+      "隊輔在倉庫清點場復時翻出這玩意，表情複雜地問「這哪一隊留下的？」，你含淚承認那是你的寶貝！",
+      "大家都背好包包要回家了，你卻突然折返衝進二活倉庫狂翻紙箱，挖出這東西大喊「差點把命根子忘在這！」",
+      "總召拿著大聲公宣布「沒人認領的話我就要拿去義賣了喔！」，你立刻舉手衝出來搶回並解釋它的無價之處！"
     ]
   }
 ];
-
-const PERSONALITIES = ["超害羞社恐", "色瞇瞇好色", "過度開朗嗨咖", "厭世冷漠", "重度中二病", "愛哭鬼", "陰陽怪氣", "控制狂卷王", "裝熟魔人", "神神叨叨", "玻璃心", "霸道總裁"];
-const AGES = ["剛升高一", "升高二", "升高三指考生", "升大一新鮮人", "82歲慈祥老奶奶", "65歲公園阿北", "1歲半嬰兒", "35歲偽裝高中生", "剛退伍的學長", "5歲幼稚園大班"];
-const HOBBIES = ["狂練轉音唱歌", "花式跳繩", "騎重機跑山", "幫路邊石頭取名", "對著電風扇講話", "半夜在走廊練太極", "研究水溝蓋花紋", "徒手抓蟑螂", "收集過期發票", "聞別人書包味道", "用鼻孔吹直笛", "跟盆栽談戀愛"];
 
 const STAFF_ABSURD_QUESTIONS = [
   "👷 生活組：急！！小隊員不吃玉米怎麼辦，他把每顆玉米挑出來排成星芒陣了！",
@@ -1101,14 +1158,14 @@ const DEFAULT_GIFT_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg x
 let isHost = false;
 let allGifts = {};
 let liveCursors = {};
-let gameState = { phase: "lobby", sceneIdx: 0, currentTurnPlayerId: null, currentTurnPlayerName: "", activeUnbox: null };
+let gameState = { phase: "lobby", sceneIdx: 0, currentTurnPlayerId: null, currentTurnPlayerName: "", activeUnbox: null, usedScenarios: [] };
 let reactCounts = { b: 0, ta: 0, knife: 0, wtf: 0 };
 let myPlayerId = localStorage.getItem("camp95_v4_pid") || ("p_" + Math.random().toString(36).slice(2, 9));
 let myPlayerName = localStorage.getItem("camp95_v4_pname") || "";
 let myColor = localStorage.getItem("camp95_v4_pcolor") || "";
 let compressedPhotoData = "";
 
-// 7 大突發事件隨機排程（保證 7 個各觸發一次，記者必在嘔吐關）
+// 7 大突發事件排程
 const ALL_SEVEN_EVENTS = ["blackout", "reporter", "lecturer", "volunteer", "floor_vomit", "photo_boss", "breakfast"];
 let eventScheduleMap = {};
 let triggeredEventSet = new Set();
@@ -1125,6 +1182,7 @@ let fxParticles = [];
 let hostMouseDown = false;
 let hostMousePos = { x: 0, y: 0 };
 let staffBotTimer = null;
+let scenarioRollTimer = null;
 
 // 開場過場控制狀態
 let introStepIdx = 0;
@@ -1138,7 +1196,7 @@ const INTRO_STEPS = [
   { kind: "boot", duration: 1900 },
   { kind: "title", duration: 3000 },
   { kind: "rule", num: "01", accent: "#ffe600", big: "抽出行李", sub: "只看神秘線索，盲選上台", duration: 2500 },
-  { kind: "rule", num: "02", accent: "#00f0ff", big: "即興演繹", sub: "依個性・年紀・怪奇興趣掏出它", duration: 2600 },
+  { kind: "rule", num: "02", accent: "#00f0ff", big: "情境演繹", sub: "依現場抽出的荒謬情境掏出它", duration: 2600 },
   { kind: "rule", num: "03", accent: "#ff007f", big: "全場評價", sub: "ㄅ級分／叫隊輔來／我的刀呢／送這什麼勾八", duration: 2800 },
   { kind: "rule", num: "04", accent: "#39ff14", big: "突發事件", sub: "七大營隊突發狀況隨時突襲現場", duration: 2600 },
   { kind: "rule", num: "05", accent: "#ff5e00", big: "終局 30 秒", sub: "游標追著禮物按評分，揭曉最神與最爛", duration: 2800 },
@@ -1151,7 +1209,7 @@ if (urlParams.get("mode") === "player") {
 }
 
 // ==========================================
-// 🎬 開場儀式感序列（標題特效 ＋ 極簡大字滑入）
+// 🎬 開場儀式感序列
 // ==========================================
 function startIntroSequence() {
   if (introRunningForSession) return;
@@ -1292,7 +1350,7 @@ function finishIntroSequence() {
 }
 
 // ==========================================
-// 🔊 故障干擾音效（Web Audio API 免外部檔）
+// 🔊 合成音效（故障警報 ＋ 情境拉霸音）
 // ==========================================
 function playGlitchAlarmSound() {
   try {
@@ -1300,8 +1358,6 @@ function playGlitchAlarmSound() {
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
-
-    // 雜訊電流爆裂 + 兩段警報音
     for (let i = 0; i < 6; i++) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -1315,6 +1371,26 @@ function playGlitchAlarmSound() {
       osc.start(now + i * 0.14);
       osc.stop(now + i * 0.14 + 0.13);
     }
+  } catch (e) {}
+}
+
+function playSlotBeep(isLock = false) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = isLock ? "triangle" : "square";
+    osc.frequency.setValueAtTime(isLock ? 880 : 320 + Math.random() * 260, now);
+    if (isLock) osc.frequency.exponentialRampToValueAtTime(1320, now + 0.14);
+    gain.gain.setValueAtTime(isLock ? 0.12 : 0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (isLock ? 0.22 : 0.05));
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + (isLock ? 0.23 : 0.055));
   } catch (e) {}
 }
 
@@ -1487,9 +1563,9 @@ function initHostListeners() {
   db.ref(`${ROOM}/gameState`).on("value", (snap) => {
     const val = snap.val();
     if (!val) { db.ref(`${ROOM}/gameState`).set(gameState); return; }
-    const prevUnboxId = gameState.activeUnbox?.giftId;
+    const prevUnbox = gameState.activeUnbox;
     gameState = val;
-    applyHostGameState(prevUnboxId);
+    applyHostGameState(prevUnbox);
   });
 
   db.ref(`${ROOM}/online`).on("value", (snap) => {
@@ -1550,7 +1626,7 @@ function initHostListeners() {
   });
 }
 
-function applyHostGameState(prevUnboxId) {
+function applyHostGameState(prevUnbox) {
   document.getElementById("lobby-overlay").style.display = gameState.phase === "lobby" ? "flex" : "none";
   if (gameState.phase === "intro") {
     startIntroSequence();
@@ -1574,12 +1650,17 @@ function applyHostGameState(prevUnboxId) {
 
   const unboxCard = document.getElementById("unbox-stage-card");
   const idleHint = document.getElementById("stage-idle-hint");
-  if (gameState.activeUnbox) {
+  const curUnbox = gameState.activeUnbox;
+
+  if (curUnbox) {
     idleHint.style.display = "none";
-    if (prevUnboxId !== gameState.activeUnbox.giftId) {
-      playSceneUnboxAnimation(gameState.activeUnbox);
+    if (!prevUnbox || prevUnbox.giftId !== curUnbox.giftId) {
+      playSceneUnboxAnimation(curUnbox);
+    } else if (prevUnbox.rollId !== curUnbox.rollId) {
+      showUnboxCardContent(curUnbox, false);
+      animateScenarioRoll(curUnbox.scenario, gameState.sceneIdx || 0);
     } else {
-      showUnboxCardContent(gameState.activeUnbox);
+      showUnboxCardContent(curUnbox, true);
     }
   } else {
     unboxCard.classList.remove("active");
@@ -1657,50 +1738,85 @@ function playSceneUnboxAnimation(unbox) {
   stage.style.display = "flex";
   setTimeout(() => {
     stage.style.display = "none";
-    showUnboxCardContent(unbox);
-    animatePersonaRoll(unbox);
+    showUnboxCardContent(unbox, false);
+    animateScenarioRoll(unbox.scenario, idx);
   }, idx === 0 ? 2800 : 2300);
 }
 
-function showUnboxCardContent(unbox) {
+function showUnboxCardContent(unbox, showFinalText = true) {
   document.getElementById("unbox-header-text").textContent = `🎁 【${unbox.pickerName}】抽到的行李！請開始演戲`;
   document.getElementById("unbox-photo").src = unbox.photo || DEFAULT_GIFT_IMG;
   document.getElementById("unbox-hint-text").textContent = `神秘線索：${unbox.hint || "無"}`;
-  document.getElementById("slot-personality").textContent = unbox.personality;
-  document.getElementById("slot-age").textContent = unbox.age;
-  document.getElementById("slot-hobby").textContent = unbox.hobby;
-  document.getElementById("slot-scenario").textContent = unbox.scenario;
+  if (showFinalText) {
+    const box = document.getElementById("scenario-slot-box");
+    box.classList.remove("rolling");
+    box.classList.add("locked");
+    document.getElementById("scenario-status-badge").textContent = "✅ 本輪掏出情境";
+    document.getElementById("slot-scenario").textContent = unbox.scenario;
+  }
   document.getElementById("unbox-stage-card").classList.add("active");
 }
 
-function animatePersonaRoll(finalUnbox) {
-  let ticks = 0;
-  const timer = setInterval(() => {
-    document.getElementById("slot-personality").textContent = PERSONALITIES[Math.floor(Math.random() * PERSONALITIES.length)];
-    document.getElementById("slot-age").textContent = AGES[Math.floor(Math.random() * AGES.length)];
-    document.getElementById("slot-hobby").textContent = HOBBIES[Math.floor(Math.random() * HOBBIES.length)];
-    ticks++;
-    if (ticks > 14) {
-      clearInterval(timer);
-      document.getElementById("slot-personality").textContent = finalUnbox.personality;
-      document.getElementById("slot-age").textContent = finalUnbox.age;
-      document.getElementById("slot-hobby").textContent = finalUnbox.hobby;
+// 情境拉霸抽取動畫（由快漸慢定格）
+function animateScenarioRoll(finalScenario, sceneIdx) {
+  if (scenarioRollTimer) clearTimeout(scenarioRollTimer);
+  const pool = (SCENES[sceneIdx] || SCENES[0]).scenarios;
+  const box = document.getElementById("scenario-slot-box");
+  const badge = document.getElementById("scenario-status-badge");
+  const textEl = document.getElementById("slot-scenario");
+
+  box.classList.remove("locked");
+  box.classList.add("rolling");
+  badge.textContent = "🎰 正在抽取專屬情境...";
+
+  // 漸慢節奏表（毫秒）
+  const delays = [55, 55, 60, 65, 70, 80, 95, 115, 140, 175, 220, 280];
+  let step = 0;
+
+  const tick = () => {
+    if (step < delays.length) {
+      const rnd = pool[Math.floor(Math.random() * pool.length)];
+      textEl.textContent = rnd;
+      playSlotBeep(false);
+      const wait = delays[step];
+      step++;
+      scenarioRollTimer = setTimeout(tick, wait);
+    } else {
+      box.classList.remove("rolling");
+      box.classList.add("locked");
+      badge.textContent = "✅ 本輪掏出情境";
+      textEl.textContent = finalScenario;
+      playSlotBeep(true);
     }
-  }, 75);
+  };
+  tick();
 }
 
-function rerollPersona() {
+// 從雲端已用情境清單中抽出不重複的新情境
+function pickUniqueScenario(sceneIdx) {
+  const sc = SCENES[sceneIdx || 0];
+  const usedArr = Array.isArray(gameState.usedScenarios) ? gameState.usedScenarios : [];
+  const usedSet = new Set(usedArr);
+  let avail = sc.scenarios.filter(s => !usedSet.has(s));
+  if (avail.length === 0) avail = sc.scenarios;
+  const chosen = avail[Math.floor(Math.random() * avail.length)];
+  const nextUsed = [...usedArr, chosen];
+  return { chosen, nextUsed };
+}
+
+function rerollScenario() {
   if (!gameState.activeUnbox) return;
-  const sc = SCENES[gameState.sceneIdx || 0];
+  const scIdx = gameState.sceneIdx || 0;
+  const { chosen, nextUsed } = pickUniqueScenario(scIdx);
   const updated = {
     ...gameState.activeUnbox,
-    personality: PERSONALITIES[Math.floor(Math.random() * PERSONALITIES.length)],
-    age: AGES[Math.floor(Math.random() * AGES.length)],
-    hobby: HOBBIES[Math.floor(Math.random() * HOBBIES.length)],
-    scenario: sc.scenarios[Math.floor(Math.random() * sc.scenarios.length)]
+    scenario: chosen,
+    rollId: Date.now()
   };
-  db.ref(`${ROOM}/gameState/activeUnbox`).set(updated);
-  animatePersonaRoll(updated);
+  db.ref(`${ROOM}/gameState`).update({
+    activeUnbox: updated,
+    usedScenarios: nextUsed
+  });
 }
 
 function revealGiftSpotlight() {
@@ -1737,7 +1853,6 @@ function closeRevealAndAdvance() {
   const revealedCnt = Object.values(allGifts).filter(g => g.revealed).length;
   const totalCnt = Object.keys(allGifts).length;
 
-  // 計算此輪結束後是否需要換場或進最終結算
   let nextAction = null;
   if (revealedCnt === 3 && gameState.sceneIdx === 0) {
     nextAction = () => triggerSceneTransition(1);
@@ -1749,7 +1864,6 @@ function closeRevealAndAdvance() {
     nextAction = () => setTimeout(() => openFinalVotingScreen(), 400);
   }
 
-  // 若此輪有排定 7 大隨機事件之一：先播故障特效並彈出事件，事件關閉後再接續換場
   const scheduledEv = eventScheduleMap[revealedCnt];
   if (scheduledEv && !triggeredEventSet.has(scheduledEv)) {
     triggeredEventSet.add(scheduledEv);
@@ -1773,12 +1887,10 @@ function buildEventSchedule(totalCount) {
   }
 
   if (totalCount >= 11) {
-    // 記者採訪保證在第 3 幕嘔吐關（第 8～11 輪）觸發
     const vomitSlots = [8, 9, 10, 11].filter(n => n <= totalCount);
     const reporterSlot = vomitSlots[Math.floor(Math.random() * vomitSlots.length)];
     map[reporterSlot] = "reporter";
 
-    // 其餘 6 個事件隨機分配到 1..min(12, totalCount) 內不重複的輪次
     const maxSlot = Math.min(12, totalCount);
     const avail = [];
     for (let s = 1; s <= maxSlot; s++) {
@@ -1792,7 +1904,6 @@ function buildEventSchedule(totalCount) {
       if (avail[idx] !== undefined) map[avail[idx]] = ev;
     });
   } else {
-    // 測試模式（少於 11 人時仍隨機分配）
     const all7 = ["reporter", ...others];
     const slots = [];
     for (let s = 1; s <= totalCount; s++) slots.push(s);
@@ -2147,7 +2258,14 @@ function startGameFromLobby() {
   triggeredEventSet = new Set();
   pendingAfterChaos = null;
   introRunningForSession = false;
-  db.ref(`${ROOM}/gameState`).update({ phase: "intro", sceneIdx: 0, activeUnbox: null, currentTurnPlayerId: null, currentTurnPlayerName: "" });
+  db.ref(`${ROOM}/gameState`).update({
+    phase: "intro",
+    sceneIdx: 0,
+    activeUnbox: null,
+    currentTurnPlayerId: null,
+    currentTurnPlayerName: "",
+    usedScenarios: []
+  });
 }
 
 function backToLobby() {
@@ -2182,14 +2300,17 @@ function triggerGiftPick(giftId, pickerId, pickerName) {
   if (!gift || gift.status === "picked") return;
   if (allGifts[pickerId] && allGifts[pickerId].hasPicked) return;
 
-  const sc = SCENES[gameState.sceneIdx || 0];
+  const scIdx = gameState.sceneIdx || 0;
+  const { chosen, nextUsed } = pickUniqueScenario(scIdx);
   const unboxData = {
-    giftId, pickerName, photo: gift.photo || DEFAULT_GIFT_IMG, hint: gift.hint,
-    personality: PERSONALITIES[Math.floor(Math.random() * PERSONALITIES.length)],
-    age: AGES[Math.floor(Math.random() * AGES.length)],
-    hobby: HOBBIES[Math.floor(Math.random() * HOBBIES.length)],
-    scenario: sc.scenarios[Math.floor(Math.random() * sc.scenarios.length)]
+    giftId,
+    pickerName,
+    photo: gift.photo || DEFAULT_GIFT_IMG,
+    hint: gift.hint,
+    scenario: chosen,
+    rollId: Date.now()
   };
+
   db.ref(`${ROOM}/gifts/${giftId}`).update({ status: "picked", pickedBy: pickerId, pickedByName: pickerName });
   if (allGifts[pickerId]) {
     allGifts[pickerId].hasPicked = true;
@@ -2197,6 +2318,7 @@ function triggerGiftPick(giftId, pickerId, pickerName) {
   }
   db.ref(`${ROOM}/gameState`).update({
     activeUnbox: unboxData,
+    usedScenarios: nextUsed,
     currentTurnPlayerId: null,
     currentTurnPlayerName: ""
   });
